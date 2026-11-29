@@ -39,6 +39,8 @@ Mulheres adultas que trabalham, têm alguma reserva e nunca investiram fora do p
 - **Curiosidades (acesso livre, fora dos 15 minutos):** a vida de cada uma das 12, com a cena 3D do lugar de trabalho em loop e legendas, a dificuldade do trabalho, onde ela guarda o dinheiro hoje e um “e se ela mudasse?” (simulação educativa).
 - **Fichinha de casa:** no fim, a pessoa baixa em PDF ou Word o que aprendeu (antes × depois, frase por conceito, analogias e limites, perfil, recado, palavras novas, perguntas antes de investir e uma tarefinha de casa).
 - **Ficha anônima para quem aplica o teste (PDF):** código P01, tempo, respostas antes/depois por conceito, dificuldade observada e ajuste feito.
+- **Versão teen (nível Difícil):** botão na tela inicial (`?teen=1`). As mesmas 12 aos 15-17 anos, em escola pública, com a Lina falando a língua delas (mesada, jovem aprendiz, Pix, ingresso de show, senha do jogo) e testes antes/depois equivalentes.
+- **E se ela tivesse aprendido aos 15?** Em Curiosidades, cada uma mostra como foi, como poderia ter sido e só a conta do guardar (sem rendimento, sem promessa de resultado).
 - **Parada aos 15 minutos** com “Quero continuar” ou “Terminar e ver resultado”.
 
 ## Como rodar

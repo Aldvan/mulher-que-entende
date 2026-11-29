@@ -264,3 +264,9 @@ body.curio-open #sTitle, body.curio-open .sheet, body.curio-open .topbar, body.c
 .cu-head .cta { white-space: nowrap; }
 .box.tester summary { cursor: pointer; font-weight: 700; color: var(--muted); }
 .box.tester input, .box.tester textarea { width: 100%; box-sizing: border-box; margin: 4px 0 10px; }
+.row.center { justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.title .row.center #btnCurio { margin-top: 0; }
+.cu-ifs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cu-ifs .box { margin-top: 0 !important; }
+@media (max-width: 420px) { .cu-ifs { grid-template-columns: 1fr; } }
+html.teen .title h1::after { content: ' teen'; font-size: .45em; color: var(--green); vertical-align: super; }

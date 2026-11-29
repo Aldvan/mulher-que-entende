@@ -1,5 +1,6 @@
 // Roteiro da experiência: mosaico vivo → bip 21h30 → entrada na sala → Lina → aquecimento →
 // 5 rodadas (dúvida → treino lúdico → botão vermelho → pergunta do dia) → perfil e diversificação → teste final → recado → resultado.
+import { TEEN_WOMEN, TEEN_ROUNDS, TEEN_PRE, TEEN_POST, TEEN_PROFILE_QS, TEEN_LOBBY } from './teen.js?v=10';
 import { initCurio, openCurio } from './curio.js?v=10';
 import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE, WORDS } from './content.js?v=10';
 import * as sfx from './audio.js?v=10';
@@ -7,6 +8,15 @@ import * as sfx from './audio.js?v=10';
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
+// ---------- versão teen (?teen=1): as mesmas 12 aos 15-17 anos ----------
+const TEEN = new URLSearchParams(location.search).get('teen') === '1';
+WOMEN.forEach(w => { w.adultJob = w.job; });
+if (TEEN) {
+  WOMEN.forEach(w => { const t = TEEN_WOMEN[w.id]; w.job = `${t.age} anos, estudante`; w.doubt = t.doubt; w.place = t.school; });
+  ROUNDS.forEach((R, i) => Object.assign(R, TEEN_ROUNDS[i]));
+  PRE_TEST.splice(0, 5, ...TEEN_PRE); POST_TEST.splice(0, 5, ...TEEN_POST); PROFILE_QS.splice(0, 3, ...TEEN_PROFILE_QS);
+  document.documentElement.classList.add('teen');
+}
 const W = Object.fromEntries(WOMEN.map(w => [w.id, w]));
 
 let world = null;
@@ -145,6 +155,13 @@ async function ensureWorld() {
   try { const mod = await import('./world.js?v=10'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
   return world;
 }
+// Título e botão da versão teen
+if (TEEN) {
+  $('#sTitle .kicker').textContent = 'Versão teen · escola pública · Hacklab Glina 2026';
+  $('#sTitle .sub').innerHTML = 'Volta no tempo: as doze com <b>15, 16, 17 anos</b>.<br>E se alguém tivesse explicado isso para elas na escola?';
+  $('#btnTeen').textContent = '👩 Versão adulta';
+}
+$('#btnTeen').addEventListener('click', () => { location.search = TEEN ? '' : '?teen=1'; });
 // Curiosidades: acesso livre, fora do percurso
 initCurio({ getWorld: () => world, onClose: () => { if (!world) return; world.endMontage(); if (!data.started) world.pause(); else world.resume(); } });
 $('#btnCurio').addEventListener('click', async () => { $('#btnCurio').disabled = true; await ensureWorld(); $('#btnCurio').disabled = false; openCurio(); });
@@ -183,7 +200,7 @@ async function cinematic() {
   const cells = [...mosaic.children];
   world && world.startMontage(cells);
   try {
-    caption('21h30. Depois da janta e da louça, as doze param tudo.');
+    caption(TEEN ? 'Volta no tempo: as doze aos 15, 16, 17 anos. 21h30, depois da lição de casa…' : '21h30. Depois da janta e da louça, as doze param tudo.');
     const clock = $('#clock'); clock.hidden = false;
     clock.textContent = '21:29'; sfx.tick(); await cut(700);
     clock.textContent = '21:30'; clock.classList.add('hit');
@@ -221,6 +238,16 @@ async function lobby() {
   if (world) { // chamada: a luz passa por cada uma das 12
     for (const w of WOMEN) { if (ended) break; world.highlight(w.id); caption(`${w.name} · ${w.job}`); await sleep(260); }
     world.highlight(null); caption('As 12 estão aqui.'); await sleep(500); caption('');
+  }
+  if (TEEN) {
+    sheet(`<h2>Sala Secreta · versão teen</h2><h3>${TEEN_LOBBY.h}</h3>
+    <div class="box mission"><b class="lbl">Missão de hoje</b>Aprender, antes de todo mundo, o que é um <b>investimento internacional</b>. Na mesa estão ${WOMEN.map(w => w.name).join(', ')}, cada uma com uma dúvida da sua idade.</div>
+    <p class="say">${TEEN_LOBBY.p1}</p><p class="say">${TEEN_LOBBY.p2}</p>
+    <div class="box"><b class="lbl">O rolê de hoje · uns 15 minutos</b><ol class="steps"><li>Aquecimento: 5 perguntas, não vale nota</li><li>5 rodadas: dúvida → <b>treino brincando</b> → <b>botão vermelho</b> → pergunta do dia</li><li>Seu perfil e o simulador</li><li>Prova final e o seu recado</li><li>Resultado: antes × depois</li></ol></div>
+    <div class="box ex"><b class="lbl">Seus botões</b><b>⏸</b> pausa, <b>⏹</b> termina, <b>Aa</b> abre o dicionário, <b>A+</b> aumenta a letra, <b>🔊</b> som.</div>
+    <div class="row end"><button class="cta" id="go">Bora!</button></div>`, { lina: 'ola', tall: true });
+    data.version = 'teen';
+    await waitClick('#go'); preTest(); return;
   }
   sheet(`<h2>Sala Secreta</h2><h3>Oi! Eu sou a Lina.</h3>
     <div class="box mission"><b class="lbl">Missão de hoje</b>Treinar, juntas, para o <b>primeiro investimento internacional</b>. As 12 estão na mesa e cada uma traz uma dúvida de verdade: ${WOMEN.map(w => w.name).join(', ')}.</div>
@@ -583,6 +610,7 @@ function result() {
     <table class="cmp"><thead><tr><th>Conceito</th><th>Antes</th><th>Depois</th></tr></thead><tbody>${rows}</tbody></table>
     ${review.length ? `<div class="box limit"><b class="lbl">Para revisar</b>${review.join(', ')}. Abra o glossário (botão Aa) para relembrar.</div>` : `<div class="box"><b class="lbl">Para revisar</b>Nada pendente na prova final. 🎉</div>`}
     <div class="box ex"><b class="lbl">Leve com você: perguntas antes de investir</b><ul class="ask">${ASK_BEFORE.map(q => `<li>${q}</li>`).join('')}</ul>Desconfie de promessa de retorno garantido ou de quem pede sua frase de recuperação.</div>
+    <div class="box"><b class="lbl">${TEEN ? 'E se elas tivessem aprendido isso na sua idade?' : 'E se elas tivessem aprendido isso aos 15?'}</b>Em Curiosidades, cada uma das 12 mostra como foi a vida dela e como poderia ter sido se tivesse aprendido cedo (simulação, sem promessa de resultado).</div>
     <div class="box mission"><b class="lbl">📝 Sua fichinha de casa</b>O que você aprendeu, seu recado, as palavras novas e uma tarefinha para fazer em casa.
       <div class="row"><button class="cta small" id="dlPdf">Baixar em PDF</button><button class="cta ghost small" id="dlDoc">Baixar em Word</button></div></div>
     <div class="row"><button class="cta ghost small" id="curioEnd">✨ Curiosidades: a vida delas</button><button class="cta ghost small" id="again">Recomeçar</button></div>
