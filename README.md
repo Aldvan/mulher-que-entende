@@ -12,7 +12,7 @@ Mulheres adultas que trabalham, têm alguma reserva e nunca investiram fora do p
 
 ## Percurso
 
-1. **Mosaico vivo:** 12 quadros em 3D ao mesmo tempo, cada mulher no seu lugar de trabalho (Helena agora é médica).
+1. **Mosaico vivo:** 12 quadros em 3D ao mesmo tempo, com personagens realistas, cada mulher no seu lugar de trabalho (Helena agora é médica).
 2. **21h30:** o relógio vira, o celular de todas apita (som + vibração no Android) e cada uma sai correndo do seu quadro. O encontro mudou de 20h para 21h30 porque às 20h ainda tem janta, banho e louça.
 3. **Sala Secreta (3D):** a porta abre, as 12 entram e se sentam à mesa redonda.
 4. **Lina se apresenta** e explica a regra: primeiro treino, depois pergunta.
@@ -48,7 +48,7 @@ Publicação: GitHub Pages (Settings → Pages → branch `main`, pasta `/`).
 
 - HTML, CSS e JavaScript puro (módulos ES), sem build.
 - [Three.js](https://threejs.org) r170 (licença MIT, em `vendor/`) para as cenas 3D, com bloom (UnrealBloomPass).
-- Personagens 3D montados por código com formas simples (sem modelos externos).
+- Personagens 3D realistas da biblioteca [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox) (licença MIT), com animações de captura de movimento da mesma biblioteca (andar, correr, celular, sentar à mesa). Convertidas de FBX para glTF com FBX2glTF e otimizadas com glTF-Transform (meshopt e reamostragem), texturas em WebP.
 - Sons sintetizados com Web Audio (sem arquivos de áudio).
 - Lina: imagens do kit oficial do Hacklab Glina 2026, convertidas para WebP.
 
@@ -65,7 +65,8 @@ Ver `TESTES.md` (ficha por participante: código, tempo, antes/depois, dificulda
 
 ## Limitações
 
-- Personagens em estilo animação, feitos com formas simples; não são fotorrealistas.
+- A cadeira de rodas da Dri é modelada por código (a biblioteca não tem uma); a passagem de andar para sentar é uma transição suave, não uma animação própria de sentar.
+- O primeiro carregamento baixa cerca de 7 MB (personagens e animações).
 - Em celulares mais antigos o 3D pode ficar mais lento; se o WebGL não estiver disponível, a experiência segue sem as cenas 3D.
 - A vibração do bip não funciona no iPhone (limitação do navegador).
 
@@ -80,4 +81,4 @@ O código e os textos foram produzidos com apoio do Claude (Anthropic), com revi
 
 ## Licença
 
-Código: MIT. Imagens da Lina: kit do Hacklab Glina 2026, uso conforme o regulamento. Three.js: MIT.
+Código: MIT. Imagens da Lina: kit do Hacklab Glina 2026, uso conforme o regulamento. Three.js: MIT. Personagens e animações Microsoft Rocketbox: MIT (Copyright (c) Microsoft Corporation), em `assets/`.

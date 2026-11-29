@@ -4,6 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { cloneAvatar } from './avatars.js';
 
 const TABLE_R = 1.45;
 const SEAT_R = 2.05;
@@ -166,6 +167,14 @@ function addAccessories(w, root, body, head, torso, top) {
     head.add(mesh(new THREE.CylinderGeometry(0.1, 0.115, 0.08, 18), k, 0, 0.11, 0));
   }
   if (a.includes('wheelchair')) {
+    const { chair, wheels } = makeWheelchair();
+    root.add(chair);
+    root.userData_wheels = wheels;
+  }
+}
+
+function makeWheelchair() {
+  {
     const chair = new THREE.Group();
     const metal = mat('#9aa3ad', { metalness: 0.8, roughness: 0.25 });
     const dark = mat('#1d1f24', { roughness: 0.5 });
@@ -181,13 +190,41 @@ function addAccessories(w, root, body, head, torso, top) {
       chair.add(mesh(new THREE.SphereGeometry(0.04, 10, 8), dark, 0.18 * s, 0.04, 0.2));
       chair.add(mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.42, 6), metal, 0.18 * s, 0.25, 0.18));
     }
-    root.add(chair);
-    root.userData_wheels = wheels;
+    return { chair, wheels };
   }
 }
 
+// ---------- Personagem realista (Rocketbox) ----------
+function makeAvatarChar(w, assets, doClone) {
+  const root = new THREE.Group();
+  const model = doClone ? cloneAvatar(assets.models[w.id]) : assets.models[w.id];
+  root.add(model);
+  const mixer = new THREE.AnimationMixer(model);
+  const actions = {};
+  for (const [n, c] of Object.entries(assets.clips)) actions[n] = mixer.clipAction(c);
+  const u = { isAvatar: true, mixer, actions, current: null, model, seatedAlways: w.acc.includes('wheelchair') };
+  u.play = (n, fade = 0.4) => {
+    if (u.current === n || !actions[n]) return;
+    const a = actions[n];
+    a.reset(); a.setEffectiveTimeScale(1); a.setEffectiveWeight(1);
+    if (n !== 'walk' && n !== 'run') a.time = Math.random() * a.getClip().duration; // cada uma num momento diferente
+    a.fadeIn(fade).play();
+    if (u.current) actions[u.current].fadeOut(fade);
+    u.current = n;
+  };
+  root.userData = u;
+  if (u.seatedAlways) {
+    const { chair, wheels } = makeWheelchair();
+    root.add(chair); root.userData_wheels = wheels;
+    u.play('sit', 0);
+  }
+  return root;
+}
+function boneOf(root, name) { let b = null; root.traverse(o => { if (!b && o.name === name) b = o; }); return b; }
+
 function setPose(char, seated) {
   const u = char.userData;
+  if (u.isAvatar) { u.play(u.seatedAlways || seated >= 0.5 ? 'sit' : 'walk', 0.5); return; }
   u.seated = seated;
   u.body.position.y = -0.37 * seated;
   for (const l of u.legs) { l.hip.rotation.x = -Math.PI / 2 * seated; l.knee.rotation.x = Math.PI / 2 * seated; }
@@ -229,7 +266,8 @@ function neonTex(text, color) {
 }
 
 // ---------- Mundo ----------
-export function createWorld(canvas, women) {
+export function createWorld(canvas, women, assets = null) {
+  const makeChar = (w, clone) => (assets ? makeAvatarChar(w, assets, clone) : buildWoman(w));
   let renderer;
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -336,7 +374,7 @@ export function createWorld(canvas, women) {
   const N = 260, pos = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) { const r = Math.random() * 1.7, a = Math.random() * 6.28; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = 0.8 + Math.random() * 2.4; pos[i * 3 + 2] = Math.sin(a) * r; }
   dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: '#ffe9c4', size: 0.018, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ color: '#ffe9c4', size: 0.012, map: canvasTex(32, 32, (g) => { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); }), transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(dust);
 
   // botão vermelho
@@ -368,7 +406,7 @@ export function createWorld(canvas, women) {
     return { pos: p, rotY, angle: a };
   });
   const chars = women.map((w, i) => {
-    const c = buildWoman(w);
+    const c = makeChar(w, true);
     c.position.copy(seats[i].pos); c.rotation.y = seats[i].rotY;
     c.visible = false;
     if (!c.userData.seatedAlways) setPose(c, 1);
@@ -431,7 +469,7 @@ export function createWorld(canvas, women) {
       let len = 0; const segs = [];
       for (let j = 0; j < path.length - 1; j++) { const d = path[j].distanceTo(path[j + 1]); segs.push(d); len += d; }
       c.visible = false; if (!c.userData.seatedAlways) setPose(c, 0);
-      return { c, s, path, segs, len, start: 1.4 + k * 0.62, speed: 1.75, arrived: false, sitT: 0 };
+      return { c, s, path, segs, len, start: 1.4 + k * 0.62, speed: c.userData.isAvatar ? 1.35 : 1.75, arrived: false, sitT: 0 };
     }) };
     // abre a porta e acende o corredor
     doorAnim = 0;
@@ -469,8 +507,9 @@ export function createWorld(canvas, women) {
         c.position.lerpVectors(a, b, k);
         const target = Math.atan2(b.x - a.x, b.z - a.z);
         c.rotation.y += angleDiff(c.rotation.y, target) * Math.min(1, dt * 8);
-        u.phase += dt * wk.speed * 5.2;
-        if (u.seatedAlways) { (c.userData_wheels || []).forEach(w => (w.rotation.x -= dt * wk.speed / 0.29)); }
+        u.phase = (u.phase || 0) + dt * wk.speed * 5.2;
+        if (u.isAvatar) { if (u.seatedAlways) (c.userData_wheels || []).forEach(w => (w.rotation.x -= dt * wk.speed / 0.29)); else u.play('walk', 0.3); }
+        else if (u.seatedAlways) { (c.userData_wheels || []).forEach(w => (w.rotation.x -= dt * wk.speed / 0.29)); }
         else {
           const s = Math.sin(u.phase);
           u.legs[0].hip.rotation.x = s * 0.55; u.legs[1].hip.rotation.x = -s * 0.55;
@@ -483,7 +522,7 @@ export function createWorld(canvas, women) {
         allSeated = false;
         wk.sitT = Math.min(1, wk.sitT + dt * 1.8);
         c.rotation.y += angleDiff(c.rotation.y, wk.s.rotY) * Math.min(1, dt * 10);
-        u.arms.forEach(a => (a.rotation.x *= 0.85));
+        if (!u.isAvatar) u.arms.forEach(a => (a.rotation.x *= 0.85));
         if (!u.seatedAlways) setPose(c, easeInOut(wk.sitT));
       }
     }
@@ -491,7 +530,7 @@ export function createWorld(canvas, women) {
     if (doorAnim >= 0 && doorAnim < 1) {
       doorAnim = Math.min(1, doorAnim + dt * 0.7);
       doorLeaf.rotation.y = -1.6 * easeInOut(doorAnim);
-      doorLight.intensity = 9 * doorAnim; doorGlow.material.color.setScalar(0.05 + 0.95 * doorAnim);
+      doorLight.intensity = 6 * doorAnim; doorGlow.material.color.setScalar(0.05 + 0.55 * doorAnim);
     }
     if (allSeated && entrance.t > 3) {
       doorLight.intensity *= 0.95;
@@ -538,11 +577,12 @@ export function createWorld(canvas, women) {
     chars.forEach((c, i) => {
       if (cheerWho != null && i !== cheerWho && i % 3 !== 0) return;
       const u = c.userData;
+      if (u.isAvatar) return;
       const wave = Math.sin(time * 10 + i) * 0.25;
       u.arms[0].rotation.x = 0; u.arms[1].rotation.x = 0;
       u.arms[0].rotation.z = -(0.1 + 2.6 * k) + wave * k; u.arms[1].rotation.z = 0.1 + 2.6 * k - wave * k;
     });
-    if (cheerT > 2.2) { cheerT = -1; chars.forEach(c => { c.userData.arms[0].rotation.z = -0.1; c.userData.arms[1].rotation.z = 0.1; }); }
+    if (cheerT > 2.2) { cheerT = -1; chars.forEach(c => { if (c.userData.isAvatar) return; c.userData.arms[0].rotation.z = -0.1; c.userData.arms[1].rotation.z = 0.1; }); }
   }
 
   // ---------- Montagem: 12 quadros vivos ao mesmo tempo ----------
@@ -560,9 +600,10 @@ export function createWorld(canvas, women) {
     addProps(g, wm, i);
     const key = new THREE.SpotLight('#fff0dc', 18, 9, 0.8, 0.7, 1.4); key.position.set(1.2, 3.5, 2.5); key.target.position.set(0, 0.9, 0); g.add(key, key.target);
     const rimL = new THREE.PointLight(wm.bg[1], 5, 6, 1.5); rimL.position.set(-1.5, 2, -1); g.add(rimL);
-    const ch = buildWoman(wm); ch.rotation.y = 0.35; g.add(ch);
+    const ch = makeChar(wm, false); ch.rotation.y = 0.35; g.add(ch);
     const phone = mesh(new THREE.BoxGeometry(0.06, 0.11, 0.01), new THREE.MeshStandardMaterial({ color: '#111', emissive: '#25d366', emissiveIntensity: 0 }), 0, -0.6, 0.06);
-    ch.userData.arms[1].add(phone);
+    if (ch.userData.isAvatar) { const hand = boneOf(ch, 'Bip01_R_Hand'); if (hand) { hand.add(phone); phone.position.set(0.08, 0.02, 0); phone.rotation.set(0, 0, Math.PI / 2); } }
+    else ch.userData.arms[1].add(phone);
     const camM = new THREE.PerspectiveCamera(34, 0.75, 0.1, 30);
     return { g, ch, phone, camM, ox, state: 'work', t: 0, delay: (i % 4) * 0.12 + Math.floor(i / 4) * 0.08 };
   });
@@ -583,7 +624,7 @@ export function createWorld(canvas, women) {
     if (id === 'helena') { p(new THREE.BoxGeometry(1.5, 0.75, 0.75), '#e8e6e1', 1.1, 0.375, -0.7); p(new THREE.BoxGeometry(0.6, 0.45, 0.04), '#111', 1.1, 1.0, -0.95, { emissive: '#8fd', emissiveIntensity: 0.4 }); p(new THREE.BoxGeometry(0.5, 0.5, 0.04), '#fff', -1.3, 2.3, -1.55, { emissive: '#fff', emissiveIntensity: 0.2 }); p(new THREE.BoxGeometry(0.1, 0.3, 0.05), '#d33', -1.3, 2.3, -1.52); p(new THREE.BoxGeometry(0.3, 0.1, 0.05), '#d33', -1.3, 2.3, -1.52); }
   }
   let mode = 'room', montageCells = [], montageT = 0;
-  function startMontage(cells) { mode = 'montage'; montageCells = cells; montageT = 0; mSets.forEach(s => { s.state = 'work'; s.t = 0; s.ch.position.set(0, 0, 0); s.ch.rotation.y = 0.35; s.ch.visible = true; }); }
+  function startMontage(cells) { mode = 'montage'; montageCells = cells; montageT = 0; mSets.forEach(s => { s.state = 'work'; s.t = 0; s.ch.position.set(0, 0, 0); s.ch.rotation.y = 0.35; s.ch.visible = true; const u = s.ch.userData; if (u.isAvatar) u.play(u.seatedAlways ? 'sit' : 'idle', 0); }); }
   function montageBip() { mSets.forEach(s => { s.state = 'bip'; s.t = -s.delay; }); }
   function montageLeave() { mSets.forEach(s => { s.state = 'leave'; s.t = -s.delay * 1.5; }); }
   function endMontage() { mode = 'room'; renderer.setScissorTest(false); renderer.setViewport(0, 0, canvas.clientWidth, canvas.clientHeight); resize(); }
@@ -591,6 +632,22 @@ export function createWorld(canvas, women) {
     montageT += dt;
     mSets.forEach((s, i) => {
       const u = s.ch.userData; s.t += dt;
+      if (u.isAvatar) {
+        u.mixer.update(dt);
+        if (s.state === 'bip' && s.t > 0 && !u.seatedAlways) u.play('phone', 0.35);
+        if (s.state === 'bip' && s.t > 0) s.phone.material.emissiveIntensity = 1.2 + Math.sin(s.t * 18) * 0.8;
+        if (s.state === 'leave' && s.t > 0) {
+          if (!u.seatedAlways) u.play('run', 0.25);
+          const tgt = i % 2 ? Math.PI / 2 : -Math.PI / 2;
+          s.ch.rotation.y += angleDiff(s.ch.rotation.y, tgt) * Math.min(1, dt * 6);
+          const sp = Math.min(3.2, s.t * 4);
+          s.ch.position.x += Math.sin(s.ch.rotation.y) * sp * dt;
+          s.ch.position.z += Math.cos(s.ch.rotation.y) * sp * dt;
+          if (u.seatedAlways) (s.ch.userData_wheels || []).forEach(w => (w.rotation.x -= dt * sp / 0.29));
+          s.phone.material.emissiveIntensity *= 0.95;
+        }
+        return;
+      }
       if (s.state === 'work') { // trabalhando: braços em movimento leve
         u.arms[0].rotation.x = -0.6 + Math.sin(time * 3 + i) * 0.12; u.arms[1].rotation.x = -0.5 + Math.cos(time * 2.6 + i) * 0.12;
         u.head.rotation.x = 0.15 + Math.sin(time + i) * 0.03; u.head.rotation.y = Math.sin(time * 0.5 + i) * 0.1;
@@ -630,8 +687,8 @@ export function createWorld(canvas, women) {
       if (r.width < 2) return;
       renderer.setViewport(x, y, r.width, r.height); renderer.setScissor(x, y, r.width, r.height);
       s.camM.aspect = r.width / r.height;
-      const pull = 3.5 + Math.sin(montageT * 0.15 + i) * 0.08 - Math.min(montageT, 12) * 0.03; // dolly lento
-      s.camM.position.set(s.ox + 0.3, 1.05, pull); s.camM.lookAt(s.ox, s.ch.userData.seatedAlways ? 0.6 : 0.82, 0);
+      const pull = 3.9 + Math.sin(montageT * 0.15 + i) * 0.08 - Math.min(montageT, 12) * 0.03; // dolly lento
+      s.camM.position.set(s.ox + 0.3, 1.15, pull); s.camM.lookAt(s.ox, s.ch.userData.seatedAlways ? 0.65 : 0.92, 0);
       s.camM.updateProjectionMatrix();
       renderer.render(mScene, s.camM);
     });
@@ -655,11 +712,12 @@ export function createWorld(canvas, women) {
     const hand = reduceMotion ? 0 : 0.012;
     camera.position.set(cam.pos.x + Math.sin(time * 0.7) * hand * 2, cam.pos.y + Math.sin(time * 1.1) * hand, cam.pos.z + Math.cos(time * 0.5) * hand * 2);
     camera.lookAt(cam.look);
+    chars.forEach(c => c.userData.mixer && c.visible && c.userData.mixer.update(dt));
     updateEntrance(dt);
     updateButton(dt, time);
     updateCheer(dt, time);
     // respiração das personagens sentadas
-    if (!entrance) chars.forEach((c, i) => { const u = c.userData; if (c.visible) { u.head.rotation.y = Math.sin(time * 0.4 + i) * 0.12; u.head.rotation.x = Math.sin(time * 0.6 + i * 2) * 0.04; } });
+    if (!entrance) chars.forEach((c, i) => { const u = c.userData; if (c.visible && !u.isAvatar) { u.head.rotation.y = Math.sin(time * 0.4 + i) * 0.12; u.head.rotation.x = Math.sin(time * 0.6 + i * 2) * 0.04; } });
     dust.rotation.y += dt * 0.03;
     spot.intensity = 130 + Math.sin(time * 13) * 1.2;
     composer.render(dt);

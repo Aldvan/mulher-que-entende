@@ -1,0 +1,164 @@
+{
+ "ana": {
+  "f015_body": {
+   "map": "f015_body_color.webp",
+   "normalMap": "f015_body_normal.webp"
+  },
+  "f015_head": {
+   "map": "f015_head_color.webp",
+   "normalMap": "f015_head_normal.webp"
+  },
+  "f015_opacity": {
+   "map": "f015_opacity_color.webp"
+  },
+  "f015_glasses": {
+   "map": "f015_glasses_color.webp",
+   "normalMap": "f015_glasses_normal.webp"
+  }
+ },
+ "bia": {
+  "f001_body": {
+   "map": "f001_body_color.webp",
+   "normalMap": "f001_body_normal.webp"
+  },
+  "f001_head": {
+   "map": "f001_head_color.webp",
+   "normalMap": "f001_head_normal.webp"
+  },
+  "f001_opacity": {
+   "map": "f001_opacity_color.webp"
+  }
+ },
+ "dri": {
+  "f006_body": {
+   "map": "f006_body_color.webp",
+   "normalMap": "f006_body_normal.webp"
+  },
+  "f006_head": {
+   "map": "f006_head_color.webp",
+   "normalMap": "f006_head_normal.webp"
+  },
+  "f006_opacity": {
+   "map": "f006_opacity_color.webp"
+  }
+ },
+ "fe": {
+  "f014_body": {
+   "map": "f014_body_color.webp",
+   "normalMap": "f014_body_normal.webp"
+  },
+  "f014_head": {
+   "map": "f014_head_color.webp",
+   "normalMap": "f014_head_normal.webp"
+  },
+  "f014_opacity": {
+   "map": "f014_opacity_color.webp"
+  }
+ },
+ "fran": {
+  "f009_body": {
+   "map": "f009_body_color.webp",
+   "normalMap": "f009_body_normal.webp"
+  },
+  "f009_head": {
+   "map": "f009_head_color.webp",
+   "normalMap": "f009_head_normal.webp"
+  },
+  "f009_opacity": {
+   "map": "f009_opacity_color.webp"
+  }
+ },
+ "gabi": {
+  "f011_body": {
+   "map": "f011_body_color.webp",
+   "normalMap": "f011_body_normal.webp"
+  },
+  "f011_head": {
+   "map": "f011_head_color.webp",
+   "normalMap": "f011_head_normal.webp"
+  },
+  "f011_opacity": {
+   "map": "f011_opacity_color.webp"
+  }
+ },
+ "helena": {
+  "f153_head": {
+   "map": "f153_head_color.webp",
+   "normalMap": "f153_head_normal.webp"
+  },
+  "f153_opacity": {
+   "map": "f153_opacity_color.webp"
+  },
+  "f153_body": {
+   "map": "f153_body_color.webp",
+   "normalMap": "f153_body_normal.webp"
+  },
+  "f153_stetoskop": {
+   "map": "f153_stetoskop_color.webp",
+   "normalMap": "f153_stetoskop_normal.webp"
+  }
+ },
+ "iara": {
+  "f004_body": {
+   "map": "f004_body_color.webp",
+   "normalMap": "f004_body_normal.webp"
+  },
+  "f004_head": {
+   "map": "f004_head_color.webp",
+   "normalMap": "f004_head_normal.webp"
+  },
+  "f004_opacity": {
+   "map": "f004_opacity_color.webp"
+  }
+ },
+ "joana": {
+  "f101_body": {
+   "map": "f101_body_color.webp",
+   "normalMap": "f101_body_normal.webp"
+  },
+  "f101_head": {
+   "map": "f101_head_color.webp",
+   "normalMap": "f101_head_normal.webp"
+  },
+  "f101_helmet": {
+   "map": "f101_helmet_color.webp",
+   "normalMap": "f101_helmet_normal.webp"
+  }
+ },
+ "ju": {
+  "f012_body": {
+   "map": "f012_body_color.webp",
+   "normalMap": "f012_body_normal.webp"
+  },
+  "f012_head": {
+   "map": "f012_head_color.webp",
+   "normalMap": "f012_head_normal.webp"
+  },
+  "f012_opacity": {
+   "map": "f012_opacity_color.webp"
+  }
+ },
+ "marta": {
+  "f110_body": {
+   "map": "f110_body_color.webp",
+   "normalMap": "f110_body_normal.webp"
+  },
+  "f110_A_head": {
+   "map": "f110_A_head_color.webp",
+   "normalMap": "f110_A_head_normal.webp"
+  }
+ },
+ "patty": {
+  "f152_body": {
+   "map": "f152_body_color.webp",
+   "normalMap": "f152_body_normal.webp"
+  },
+  "f152_head": {
+   "map": "f152_head_color.webp",
+   "normalMap": "f152_head_normal.webp"
+  },
+  "f152_opacity": {
+   "map": "f152_opacity_color.webp"
+  }
+ }
+}

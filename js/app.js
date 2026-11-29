@@ -50,10 +50,19 @@ const SKIP = Symbol('skip');
 async function cut(ms) { const end = Date.now() + ms; while (Date.now() < end) { if (skipping) throw SKIP; await sleep(50); } }
 
 // ---------- abertura ----------
+// carrega as personagens realistas enquanto a pessoa lê a abertura
+let loadPct = 0;
+const assetsPromise = import('./avatars.js')
+  .then(m => m.loadAll(WOMEN.map(w => w.id), ['walk', 'run', 'idle', 'phone', 'sit', 'cheer'], p => { loadPct = p; const l = $('#loadInfo'); if (l) l.textContent = `Preparando a sala secreta… ${Math.round(p * 100)}%`; }))
+  .catch(e => { console.warn('Personagens não carregaram', e); return null; });
+
 $('#btnStart').addEventListener('click', async () => {
   sfx.unlockAudio();
   $('#sTitle').hidden = true;
-  try { const mod = await import('./world.js'); world = mod.createWorld($('#world'), WOMEN); } catch (e) { console.warn('3D indisponível', e); world = null; }
+  const info = $('#loadInfo'); info.hidden = false;
+  const assets = await assetsPromise;
+  info.hidden = true;
+  try { const mod = await import('./world.js'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
   // atalho para quem aplica o teste ou apresenta: ?rodada=1..5 ou ?rodada=perfil
   const jump = new URLSearchParams(location.search).get('rodada');
   if (jump) {

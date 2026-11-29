@@ -10,3 +10,5 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 Imagens da Lina (pasta img/lina-*.webp): kit oficial do Hacklab Glina 2026, uso conforme o regulamento do evento.
 Three.js (pasta vendor/): MIT, ver vendor/three-LICENSE.txt.
+
+Personagens e animações em assets/ (Microsoft Rocketbox): MIT License, Copyright (c) Microsoft Corporation. https://github.com/microsoft/Microsoft-Rocketbox
