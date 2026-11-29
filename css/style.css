@@ -110,7 +110,7 @@ body.cinema .bars i { height: 4vh; }
 .fb.ok { background: #4fc39a1f; border: 1px solid #4fc39a66; }
 .fb.no { background: #f08a6b1a; border: 1px solid #f08a6b66; }
 .fb strong { display: block; margin-bottom: 2px; }
-.small { font-size: 13px; color: var(--muted); }
+.small:not(.cta) { font-size: 13px; color: var(--muted); }
 .progress { height: 4px; background: #ffffff1a; border-radius: 4px; overflow: hidden; margin: 2px 0 10px; }
 .progress i { display: block; height: 100%; background: var(--rose); transition: width .4s; }
 
