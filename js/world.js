@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { cloneAvatar } from './avatars.js';
+import { cloneAvatar } from './avatars.js?v=6';
 
 const TABLE_R = 1.45;
 const SEAT_R = 2.05;

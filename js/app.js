@@ -1,7 +1,7 @@
 // Roteiro da experiência: mosaico vivo → bip 21h30 → entrada na sala → Lina → aquecimento →
 // 5 rodadas (dúvida → treino lúdico → botão vermelho → pergunta do dia) → perfil e diversificação → teste final → recado → resultado.
-import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE } from './content.js';
-import * as sfx from './audio.js';
+import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE } from './content.js?v=6';
+import * as sfx from './audio.js?v=6';
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -13,6 +13,10 @@ const data = { startedAt: new Date().toISOString(), t0: Date.now(), pre: [], pos
 
 // ---------- utilidades de interface ----------
 const sheetEl = $('#sheet'), bodyEl = $('#sheetBody'), linaEl = $('#linaImg');
+const STAGES = ['Abertura', 'Aquecimento', 'Rodada 1 · Cota', 'Rodada 2 · Tokenização', 'Rodada 3 · Carteira', 'Rodada 4 · Registro', 'Rodada 5 · Risco', 'Perfil e diversificação', 'Prova final e recado'];
+const STAGE_MIN = [2, 1, 1.5, 1.5, 1.5, 1.5, 1.5, 2, 2];
+let stageN = 0;
+const stage = n => { stageN = n; };
 function sheet(html, { lina = 'explicando', tall = false } = {}) {
   sheetEl.hidden = false;
   sheetEl.classList.toggle('tall', tall);
@@ -20,7 +24,7 @@ function sheet(html, { lina = 'explicando', tall = false } = {}) {
   linaEl.src = `img/lina-${lina}.webp`;
   linaEl.alt = 'Lina';
   linaEl.classList.remove('pop'); void linaEl.offsetWidth; linaEl.classList.add('pop');
-  bodyEl.innerHTML = html;
+  bodyEl.innerHTML = (stageN ? `<p class="stage">Etapa <b>${stageN} de 9</b> · ${STAGES[stageN - 1]} · cerca de ${String(STAGE_MIN[stageN - 1]).replace('.', ',')} min</p>` : '') + html;
   bodyEl.parentElement.scrollTop = 0;
   const h = bodyEl.querySelector('h3, h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
   return bodyEl;
@@ -44,25 +48,54 @@ function setDots(active, done = []) {
   $('#dots').innerHTML = labels.map((l, i) => `<li class="${done.includes(i) ? 'done' : ''} ${i === active ? 'on' : ''}">${l}</li>`).join('');
 }
 
+// ---------- cronômetro, pausar, terminar ----------
+let paused = false, ended = false, pausedMs = 0, pauseStart = 0;
+const elapsed = () => Date.now() - data.t0 - pausedMs - (paused ? Date.now() - pauseStart : 0);
+setInterval(() => {
+  if (!data.started) return;
+  const s = Math.floor(elapsed() / 1000), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
+  const t = $('#timer'); t.innerHTML = `⏱ ${mm}:${ss} <small>/ 15:00</small>`; t.classList.toggle('over', s > 900);
+}, 500);
+function openDlg(kind) {
+  if (!paused) { paused = true; pauseStart = Date.now(); world && world.pause(); }
+  $('#pauseTitle').textContent = kind === 'end' ? 'Quer terminar?' : 'Pausado';
+  $('#pauseText').textContent = kind === 'end' ? 'Você pode ver o resultado do que já fez, voltar ao início ou continuar de onde parou.' : 'O tempo parou. Quando quiser, é só continuar.';
+  $('#pauseDlg').showModal();
+}
+function resume() { if (paused) { pausedMs += Date.now() - pauseStart; paused = false; world && world.resume(); } $('#pauseDlg').close(); }
+$('#btnPause').addEventListener('click', () => openDlg('pause'));
+$('#btnEnd').addEventListener('click', () => openDlg('end'));
+$('#dlgGo').addEventListener('click', resume);
+$('#pauseDlg').addEventListener('cancel', e => { e.preventDefault(); resume(); });
+$('#dlgResult').addEventListener('click', () => { resume(); ended = true; skipping = true; $('#mosaic').hidden = true; $('#clock').hidden = true; $('#notif').hidden = true; $('#btnSkip').hidden = true; caption(''); document.body.classList.remove('cinema'); if (world) { world.endMontage(); world.finishEntrance(); world.showAll(); world.lowerButton(); } result(); });
+$('#dlgExit').addEventListener('click', () => location.reload());
+$('#btnFont').addEventListener('click', e => {
+  const h = document.documentElement, lv = h.classList.contains('f2') ? 0 : h.classList.contains('f1') ? 2 : 1;
+  h.classList.remove('f1', 'f2'); if (lv) h.classList.add('f' + lv);
+  e.currentTarget.setAttribute('aria-label', lv === 2 ? 'Voltar o texto ao normal' : 'Aumentar o texto');
+});
+
 // ---------- pular cenas ----------
 let skipping = false;
 const SKIP = Symbol('skip');
-async function cut(ms) { const end = Date.now() + ms; while (Date.now() < end) { if (skipping) throw SKIP; await sleep(50); } }
+async function cut(ms) { let left = ms; while (left > 0) { if (skipping) throw SKIP; await sleep(50); if (!paused) left -= 50; } }
 
 // ---------- abertura ----------
 // carrega as personagens realistas enquanto a pessoa lê a abertura
 let loadPct = 0;
-const assetsPromise = import('./avatars.js')
+const assetsPromise = import( './avatars.js?v=6')
   .then(m => m.loadAll(WOMEN.map(w => w.id), ['walk', 'run', 'idle', 'phone', 'sit', 'cheer'], p => { loadPct = p; const l = $('#loadInfo'); if (l) l.textContent = `Preparando a sala secreta… ${Math.round(p * 100)}%`; }))
   .catch(e => { console.warn('Personagens não carregaram', e); return null; });
 
 $('#btnStart').addEventListener('click', async () => {
   sfx.unlockAudio();
   $('#sTitle').hidden = true;
+  data.started = true; data.t0 = Date.now(); $('#topbar').hidden = false; setDots(-1); stage(1);
   const info = $('#loadInfo'); info.hidden = false;
   const assets = await assetsPromise;
   info.hidden = true;
-  try { const mod = await import('./world.js'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
+  if (!assets) { caption('Não deu para baixar as personagens realistas. Confira a internet e toque em ⏹ Terminar → Sair para tentar de novo.'); setTimeout(() => caption(''), 6000); }
+  try { const mod = await import( './world.js?v=6'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
   // atalho para quem aplica o teste ou apresenta: ?rodada=1..5 ou ?rodada=perfil
   const jump = new URLSearchParams(location.search).get('rodada');
   if (jump) {
@@ -123,6 +156,7 @@ async function cinematic() {
   $('#mosaic').hidden = true; $('#clock').hidden = true; $('#notif').hidden = true; $('#btnSkip').hidden = true;
   caption('');
   document.body.classList.remove('cinema');
+  if (ended) return;
   lobby();
 }
 
@@ -134,8 +168,15 @@ async function lobby() {
   sfx.startDrone();
   sheet(`<h2>Sala Secreta</h2><h3>Oi! Eu sou a Lina.</h3>
     <p class="say">Ando sempre com minha caixa de massinha. Nela mora a <b>Glina</b>, minha amiga imaginária. Hoje a massinha vai me ajudar a explicar palavras que parecem coisa de milionário ou de golpe: <b>cota, token, carteira, registro e risco</b>.</p>
-    <div class="box"><b class="lbl">Como funciona</b>Cada rodada começa com a dúvida de uma das meninas. Primeiro a gente <b>treina brincando</b>. Só depois o <b>botão vermelho</b> faz plim plim e solta a pergunta do dia.</div>
-    <div class="row end"><button class="cta" id="go">Bora!</button></div>`, { lina: 'ola' });
+    <p class="say">São coisas que aparecem quando alguém fala em investir <b>lá fora</b> (o tal do “offshore”). Ninguém aqui vai te vender nada.</p>
+    <div class="box"><b class="lbl">O caminho de hoje · cerca de 15 minutos</b>
+      <ol class="steps"><li>Aquecimento: 5 perguntas, sem valer ponto <small>(1 min)</small></li>
+      <li>5 rodadas. Em cada uma: a dúvida de uma das meninas → <b>treino brincando</b> → <b>botão vermelho</b> (plim plim) → pergunta do dia <small>(1,5 min cada)</small></li>
+      <li>Seu perfil e o simulador de diversificação <small>(2 min)</small></li>
+      <li>Prova final e o seu recado, com suas palavras <small>(2 min)</small></li>
+      <li>Resultado: antes × depois</li></ol></div>
+    <div class="box ex"><b class="lbl">Seus botões</b>Lá em cima: <b>⏱</b> mostra o tempo, <b>⏸ Pausar</b> para tudo, <b>⏹ Terminar</b> encerra e mostra o resultado, <b>Aa</b> abre o glossário, <b>A+</b> aumenta a letra e <b>🔊</b> liga ou desliga o som.</div>
+    <div class="row end"><button class="cta" id="go">Bora começar!</button></div>`, { lina: 'ola', tall: true });
   await waitClick('#go');
   preTest();
 }
@@ -147,12 +188,13 @@ async function runTest(items, store, { title, intro, pose }) {
   for (let i = 0; i < items.length; i++) {
     const it = items[i];
     sheet(`<h2>${title} · ${i + 1} de ${items.length}</h2><div class="progress"><i style="width:${(i / items.length) * 100}%"></i></div>
-      <h3>${it.q}</h3><div class="opts">${it.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}<button class="opt idk" data-k="-1">Ainda não sei</button></div>`, { lina: 'pensando' });
+      <h3>${it.q}</h3><p class="small">👉 Toque na resposta que você acha certa.</p><div class="opts">${it.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}<button class="opt idk" data-k="-1">Ainda não sei</button></div>`, { lina: 'pensando' });
     const k = await new Promise(r => bodyEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { b.classList.add('sel'); sfx.pop(); setTimeout(() => r(+b.dataset.k), 250); })));
     store.push({ concept: it.concept, answer: k, correct: k === it.correct });
   }
 }
 async function preTest() {
+  stage(2);
   await runTest(PRE_TEST, data.pre, { title: 'Aquecimento', pose: 'prancheta',
     intro: { h: 'Antes de treinar: de onde você parte?', p: 'São 5 perguntas rápidas. Não vale ponto e eu não vou mostrar as respostas agora, porque no final a gente compara. Se não souber, toque em <b>Ainda não sei</b>, sem medo.' } });
   sheet(`<h3>Prontinho!</h3><p class="say">Agora sim. Vamos para a primeira rodada.</p><div class="row end"><button class="cta" id="go">Começar a rodada 1</button></div>`, { lina: 'comemorando' });
@@ -163,6 +205,7 @@ async function preTest() {
 // ---------- rodadas ----------
 async function round(i) {
   const R = ROUNDS[i], who = W[R.who];
+  stage(3 + i);
   setDots(i, [...Array(i).keys()]);
   world && world.setScreen(CONCEPT_LABEL[R.concept].toUpperCase(), `rodada ${i + 1} de 5`);
   world && world.focusOn(R.who);
@@ -193,7 +236,7 @@ async function round(i) {
 }
 
 async function redButton() {
-  sheet(`<h3>O botão vermelho apareceu.</h3><p class="say">Toque nele na mesa, ou aqui embaixo.</p><div class="row end"><button class="cta" id="press" style="background:linear-gradient(135deg,#ff6b6b,#c0101a);color:#fff">🔴 Apertar o botão</button></div>`, { lina: 'alerta' });
+  sheet(`<h3>O botão vermelho apareceu.</h3><p class="say">👉 Toque no botão vermelho da mesa, ou no botão aqui embaixo, para ver a pergunta do dia.</p><div class="row end"><button class="cta" id="press" style="background:linear-gradient(135deg,#ff6b6b,#c0101a);color:#fff">🔴 Apertar o botão</button></div>`, { lina: 'alerta' });
   if (!world) { await waitClick('#press'); sfx.plimPlim(); flash(); return; }
   world.setShot('button', 1.4);
   await new Promise(r => {
@@ -207,7 +250,7 @@ async function redButton() {
 }
 
 async function askQuestion(Q, title, who, isRetry = false) {
-  sheet(`<h2>${title}</h2><h3>${Q.q}</h3><div class="opts">${Q.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><div id="fb"></div>`, { lina: 'pensando' });
+  sheet(`<h2>${title}</h2><h3>${Q.q}</h3><p class="small">👉 Toque na resposta que você acha certa.</p><div class="opts">${Q.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><div id="fb"></div>`, { lina: 'pensando' });
   const k = await new Promise(r => bodyEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => r(+b.dataset.k), { once: true })));
   const ok = k === Q.correct;
   bodyEl.querySelectorAll('.opt').forEach((b, j) => { b.disabled = true; if (j === Q.correct) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
@@ -363,6 +406,7 @@ const GAMES = {
 
 // ---------- perfil e diversificação ----------
 async function profile() {
+  stage(8);
   setDots(5, [0, 1, 2, 3, 4]);
   world && world.setScreen('PERFIL', 'risco e diversificação');
   world && world.focusOn('fran');
@@ -372,7 +416,7 @@ async function profile() {
   let score = 0; const answers = [];
   for (let i = 0; i < PROFILE_QS.length; i++) {
     const P = PROFILE_QS[i];
-    sheet(`<h2>Seu perfil · ${i + 1} de 3</h2><h3>${P.q}</h3><div class="opts">${P.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`, { lina: 'prancheta' });
+    sheet(`<h2>Seu perfil · ${i + 1} de 3</h2><h3>${P.q}</h3><p class="small">👉 Não existe certo ou errado: toque no que mais combina com você.</p><div class="opts">${P.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div>`, { lina: 'prancheta' });
     const k = await new Promise(r => bodyEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { b.classList.add('sel'); sfx.pop(); setTimeout(() => r(+b.dataset.k), 220); })));
     score += k; answers.push(k);
   }
@@ -422,6 +466,7 @@ function simulator() {
 
 // ---------- teste final, recado e resultado ----------
 async function postTest() {
+  stage(9);
   world && world.setScreen('PROVA FINAL', 'sala secreta');
   await runTest(POST_TEST, data.post, { title: 'Prova final', pose: 'prancheta',
     intro: { h: 'Última missão da noite', p: '5 situações novas, parecidas com o aquecimento. Responda com o que você treinou. No fim, eu mostro o antes e o depois.' } });
@@ -451,8 +496,9 @@ async function teachBack() {
 }
 
 function result() {
+  stage(0); ended = true;
   const pre = data.pre.filter(a => a.correct).length, post = data.post.filter(a => a.correct).length;
-  const mins = Math.round((Date.now() - data.t0) / 60000);
+  const mins = Math.max(1, Math.round(elapsed() / 60000));
   data.durationMin = mins; data.finishedAt = new Date().toISOString();
   setDots(-1, [0, 1, 2, 3, 4, 5]);
   world && world.setScreen('VOCÊ ENTENDE', `${post} de 5 na prova final`);
@@ -460,7 +506,7 @@ function result() {
   sfx.good(); confetti(90);
   const rows = Object.keys(CONCEPT_LABEL).map(c => {
     const a = data.pre.find(x => x.concept === c), b = data.post.find(x => x.concept === c);
-    const m = x => x && x.correct ? '✓ acertou' : (x && x.answer === -1 ? '… não sabia' : '✗ errou');
+    const m = x => !x ? '— não fez' : x.correct ? '✓ acertou' : (x.answer === -1 ? '… não sabia' : '✗ errou');
     return `<tr><td>${CONCEPT_LABEL[c]}</td><td>${m(a)}</td><td>${m(b)}</td></tr>`;
   }).join('');
   const review = data.post.filter(a => !a.correct).map(a => CONCEPT_LABEL[a.concept]);
