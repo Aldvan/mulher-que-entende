@@ -464,8 +464,15 @@ export function createWorld(canvas, women, assets = null) {
     const order = women.map((_, i) => i).sort((a, b) => ((a * 5) % 12) - ((b * 5) % 12));
     entrance = { t: 0, onDone, done: false, walkers: order.map((i, k) => {
       const c = chars[i], s = seats[i];
-      const outside = s.pos.clone().normalize().multiplyScalar(SEAT_R + 0.75);
-      const path = [DOOR.clone().add(new THREE.Vector3(0, 0, -1.2)), DOOR.clone().add(new THREE.Vector3(0.4, 0, 1.2)), outside, s.pos.clone()];
+      // contorna a mesa pelo anel externo (ninguém atravessa a mesa nem as cadeiras)
+      const RING = SEAT_R + 0.85;
+      const entry = DOOR.clone().add(new THREE.Vector3(0.4, 0, 1.2));
+      let a0 = Math.atan2(entry.x, entry.z), a1 = s.angle;
+      let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+      const path = [DOOR.clone().add(new THREE.Vector3(0, 0, -1.2)), entry];
+      const steps = Math.max(1, Math.ceil(Math.abs(da) / 0.3));
+      for (let q = 0; q <= steps; q++) { const ang = a0 + (da * q) / steps; path.push(new THREE.Vector3(Math.sin(ang) * RING, 0, Math.cos(ang) * RING)); }
+      path.push(s.pos.clone());
       let len = 0; const segs = [];
       for (let j = 0; j < path.length - 1; j++) { const d = path[j].distanceTo(path[j + 1]); segs.push(d); len += d; }
       c.visible = false; if (!c.userData.seatedAlways) setPose(c, 0);
