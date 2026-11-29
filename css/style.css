@@ -214,3 +214,17 @@ p.mission { margin: 0 0 .2rem; font-size: .78rem; letter-spacing: .06em; text-tr
 .box.mission { border-left: 3px solid var(--green); }
 .who.two { margin-top: .4rem; opacity: .95; }
 .who.two span { border-color: var(--rose); }
+
+/* palavras novas */
+.term { border-bottom: 2px dotted var(--green); color: inherit; cursor: help; font-weight: 600; }
+.term::after { content: 'ⓘ'; font-size: .7em; margin-left: 2px; color: var(--green); vertical-align: super; }
+.wordcard { position: fixed; z-index: 60; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); width: min(92vw, 440px);
+  background: #fffaf2; color: #1b2233; border-radius: 18px; padding: 14px 16px 12px; box-shadow: 0 18px 50px #0009; border-top: 6px solid var(--green); animation: wcIn .35s cubic-bezier(.2,1.4,.4,1); }
+.wordcard h3 { margin: 2px 0 6px; font-size: 1.25rem; color: #0f3b2c; }
+.wordcard p { margin: 0 0 8px; line-height: 1.45; }
+.wordcard .wc-k { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #2a8f6a; margin-bottom: 0; }
+.wordcard .wc-ex { background: #eef7f2; border-radius: 10px; padding: 8px 10px; font-size: .95rem; }
+.wordcard .cta.small { background: linear-gradient(135deg, #4fc39a, #2a8f6a); color: #fff; }
+@keyframes wcIn { from { opacity: 0; transform: translate(-50%, -20px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .wordcard { animation: none; } }
+html.f1 .wordcard { font-size: 1.12rem; } html.f2 .wordcard { font-size: 1.25rem; }

@@ -1,7 +1,7 @@
 // Roteiro da experiência: mosaico vivo → bip 21h30 → entrada na sala → Lina → aquecimento →
 // 5 rodadas (dúvida → treino lúdico → botão vermelho → pergunta do dia) → perfil e diversificação → teste final → recado → resultado.
-import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE } from './content.js?v=7';
-import * as sfx from './audio.js?v=7';
+import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE, WORDS } from './content.js?v=8';
+import * as sfx from './audio.js?v=8';
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -9,7 +9,7 @@ const brl = v => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 const W = Object.fromEntries(WOMEN.map(w => [w.id, w]));
 
 let world = null;
-const data = { startedAt: new Date().toISOString(), t0: Date.now(), pre: [], post: [], rounds: {}, profile: null, sim: null, teach: '', selfCheck: [], code: '' };
+const data = { startedAt: new Date().toISOString(), t0: Date.now(), pre: [], post: [], words: [], rounds: {}, profile: null, sim: null, teach: '', selfCheck: [], code: '' };
 
 // ---------- utilidades de interface ----------
 const sheetEl = $('#sheet'), bodyEl = $('#sheetBody'), linaEl = $('#linaImg');
@@ -27,8 +27,49 @@ function sheet(html, { lina = 'explicando', tall = false } = {}) {
   bodyEl.innerHTML = (stageN ? `<p class="stage">Etapa <b>${stageN} de 9</b> · ${STAGES[stageN - 1]} · cerca de ${String(STAGE_MIN[stageN - 1]).replace('.', ',')} min</p>` : '') + html;
   bodyEl.parentElement.scrollTop = 0;
   const h = bodyEl.querySelector('h3, h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  markWords(bodyEl);
   return bodyEl;
 }
+// ---------- palavras novas: cartão na primeira vez ----------
+let wordsMode = 'tap'; // 'off' (testes), 'tap' (sublinha, abre ao tocar), 'auto' (abre sozinho na 1ª vez)
+const seenWords = new Set(), wordQueue = [];
+const WRX = WORDS.map(w => ({ w, rx: new RegExp(`(?<!\\p{L})(?:${w.re})(?!\\p{L})`, 'iu') }));
+const WBY = Object.fromEntries(WORDS.map(w => [w.id, w]));
+function markWords(root) {
+  if (!root || wordsMode === 'off') return;
+  const used = new Set();
+  const skip = n => { for (let e = n.parentElement; e && e !== root.parentElement; e = e.parentElement) if (/^(BUTTON|A|TEXTAREA|INPUT|LABEL|SVG)$/.test(e.tagName) || e.classList.contains('term') || e.classList.contains('stage') || e.classList.contains('noterm')) return true; return false; };
+  for (const { w, rx } of WRX) {
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while ((n = tw.nextNode())) {
+      if (skip(n)) continue;
+      const m = rx.exec(n.nodeValue); if (!m) continue;
+      const after = n.splitText(m.index); after.splitText(m[0].length);
+      const sp = document.createElement('span'); sp.className = 'term'; sp.dataset.w = w.id; sp.tabIndex = 0; sp.setAttribute('role', 'button');
+      sp.setAttribute('aria-label', `${m[0]}: ver o que significa`); sp.textContent = m[0];
+      after.replaceWith(sp); used.add(w.id); break;
+    }
+  }
+  if (wordsMode === 'auto') for (const id of [...root.querySelectorAll('.term')].map(e => e.dataset.w)) if (!seenWords.has(id)) { seenWords.add(id); wordQueue.push(id); }
+  showNextWord();
+}
+function showNextWord() {
+  const card = $('#wordCard');
+  if (!card.hidden || !wordQueue.length) return;
+  openWord(wordQueue.shift(), true);
+}
+function openWord(id, isNew) {
+  const w = WBY[id]; if (!w) return;
+  const card = $('#wordCard');
+  card.innerHTML = `<p class="wc-k">${isNew ? '📖 Palavra nova' : '📖 Lembrete'}${wordQueue.length ? ` · mais ${wordQueue.length}` : ''}</p><h3>${w.term}</h3><p>${w.def}</p><p class="wc-ex"><b>Exemplo:</b> ${w.ex}</p><div class="row end"><button class="cta small" id="wcOk">Entendi ✓</button></div>`;
+  card.hidden = false; sfx.pop();
+  if (!data.words.includes(w.id)) data.words.push(w.id);
+  const ok = $('#wcOk'); ok.focus({ preventScroll: true });
+  ok.addEventListener('click', () => { card.hidden = true; setTimeout(showNextWord, 180); }, { once: true });
+}
+document.addEventListener('click', e => { const t = e.target.closest('.term'); if (t) openWord(t.dataset.w, false); });
+document.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('.term'); if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openWord(t.dataset.w, false); } });
 const hideSheet = () => { sheetEl.hidden = true; };
 const lina = pose => { linaEl.src = `img/lina-${pose}.webp`; linaEl.classList.remove('pop'); void linaEl.offsetWidth; linaEl.classList.add('pop'); };
 function caption(t) { $('#caption').textContent = t || ''; }
@@ -88,7 +129,7 @@ async function cut(ms) { let left = ms; while (left > 0) { if (skipping) throw S
 // ---------- abertura ----------
 // carrega as personagens realistas enquanto a pessoa lê a abertura
 let loadPct = 0;
-const assetsPromise = import( './avatars.js?v=7')
+const assetsPromise = import( './avatars.js?v=8')
   .then(m => m.loadAll(WOMEN.map(w => w.id), ['walk', 'run', 'idle', 'phone', 'sit', 'cheer'], p => { loadPct = p; const l = $('#loadInfo'); if (l) l.textContent = `Preparando a sala secreta… ${Math.round(p * 100)}%`; }))
   .catch(e => { console.warn('Personagens não carregaram', e); return null; });
 
@@ -100,7 +141,7 @@ $('#btnStart').addEventListener('click', async () => {
   const assets = await assetsPromise;
   info.hidden = true;
   if (!assets) { caption('Não deu para baixar as personagens realistas. Confira a internet e toque em ⏹ Terminar → Sair para tentar de novo.'); setTimeout(() => caption(''), 6000); }
-  try { const mod = await import( './world.js?v=7'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
+  try { const mod = await import( './world.js?v=8'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
   // atalho para quem aplica o teste ou apresenta: ?rodada=1..5 ou ?rodada=perfil
   const jump = new URLSearchParams(location.search).get('rodada');
   if (jump) {
@@ -116,7 +157,7 @@ $('#btnSound').addEventListener('click', e => {
   e.currentTarget.textContent = on ? '🔊' : '🔇'; e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.setAttribute('aria-label', on ? 'Desligar som' : 'Ligar som');
 });
 $('#btnGloss').addEventListener('click', () => {
-  $('#glossList').innerHTML = GLOSSARY.map(g => `<div class="g-item"><b>${g.term}</b><br>${g.def}<br>Analogia: ${g.analogy}<br><em>Limite: ${g.limit}</em><br><span class="small">Fonte: ${g.source}</span></div>`).join('');
+  $('#glossList').innerHTML = `<h3>Dicionário rápido</h3>` + WORDS.map(w => `<div class="g-item"><b>${w.term}</b><br>${w.def}<br><span class="small">Exemplo: ${w.ex}</span></div>`).join('') + `<h3>Os 5 conceitos do desafio</h3>` + GLOSSARY.map(g => `<div class="g-item"><b>${g.term}</b><br>${g.def}<br>Analogia: ${g.analogy}<br><em>Limite: ${g.limit}</em><br><span class="small">Fonte: ${g.source}</span></div>`).join('');
   $('#gloss').showModal();
 });
 $('#btnSkip').addEventListener('click', () => { skipping = true; });
@@ -187,6 +228,8 @@ async function lobby() {
 
 // ---------- testes (antes/depois) ----------
 async function runTest(items, store, { title, intro, pose }) {
+  const prevMode = wordsMode; wordsMode = 'off';
+  try {
   sheet(`<h2>${title}</h2><h3>${intro.h}</h3><p class="say">${intro.p}</p><div class="row end"><button class="cta" id="go">Começar</button></div>`, { lina: pose });
   await waitClick('#go');
   for (let i = 0; i < items.length; i++) {
@@ -196,6 +239,7 @@ async function runTest(items, store, { title, intro, pose }) {
     const k = await new Promise(r => bodyEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { b.classList.add('sel'); sfx.pop(); setTimeout(() => r(+b.dataset.k), 250); })));
     store.push({ concept: it.concept, answer: k, correct: k === it.correct });
   }
+  } finally { wordsMode = prevMode; }
 }
 async function preTest() {
   stage(2);
@@ -209,6 +253,7 @@ async function preTest() {
 // ---------- rodadas ----------
 async function round(i) {
   const R = ROUNDS[i], who = W[R.who];
+  wordsMode = 'auto';
   stage(3 + i);
   setDots(i, [...Array(i).keys()]);
   world && world.setScreen(CONCEPT_LABEL[R.concept].toUpperCase(), `rodada ${i + 1} de 5`);
@@ -229,6 +274,7 @@ async function round(i) {
   const after = $('#after');
   after.innerHTML = `<div class="box"><b class="lbl">Analogia</b>${R.analogy}</div><div class="box ex"><b class="lbl">Exemplo</b>${R.example}</div><div class="box limit"><b class="lbl">Onde a analogia para</b>${R.limit}</div>
     <div class="row end"><button class="cta" id="ready">Estou pronta para a pergunta</button></div>`;
+  markWords(after);
   after.scrollIntoView({ behavior: 'smooth', block: 'start' });
   await new Promise(r => $('#ready').addEventListener('click', r, { once: true }));
   // C) botão vermelho
@@ -414,6 +460,7 @@ const GAMES = {
 
 // ---------- perfil e diversificação ----------
 async function profile() {
+  wordsMode = 'auto';
   stage(8);
   setDots(5, [0, 1, 2, 3, 4]);
   world && world.setScreen('PERFIL', 'risco e diversificação');
