@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { cloneAvatar } from './avatars.js?v=9';
+import { cloneAvatar } from './avatars.js?v=10';
 
 const TABLE_R = 1.45;
 const SEAT_R = 2.05;
@@ -634,8 +634,11 @@ export function createWorld(canvas, women, assets = null) {
     const key = new THREE.SpotLight('#fff0dc', 18, 9, 0.8, 0.7, 1.4); key.position.set(1.2, 3.5, 2.5); key.target.position.set(0, 0.9, 0); g.add(key, key.target);
     const rimL = new THREE.PointLight(wm.bg[1], 5, 6, 1.5); rimL.position.set(-1.5, 2, -1); g.add(rimL);
     const ch = makeChar(wm, false); ch.rotation.y = 0.35; g.add(ch);
-    const phone = mesh(new THREE.BoxGeometry(0.085, 0.16, 0.014), new THREE.MeshStandardMaterial({ color: '#0d0d0f', emissive: '#5fe0a0', emissiveIntensity: 0.9, roughness: 0.3 }), 0, -0.6, 0.06);
-    if (ch.userData.isAvatar) { const hand = boneOf(ch, 'Bip01_R_Hand'); if (hand) { hand.add(phone); phone.position.set(0.08, 0.02, 0); phone.rotation.set(0, 0, Math.PI / 2); } }
+    // celular: corpo escuro + tela acesa só na frente
+    const phone = mesh(new THREE.BoxGeometry(0.072, 0.148, 0.01), new THREE.MeshStandardMaterial({ color: '#141418', roughness: 0.35, metalness: 0.4 }), 0, -0.6, 0.06);
+    const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.064, 0.136), new THREE.MeshStandardMaterial({ color: '#0b1a14', emissive: '#5fe0a0', emissiveIntensity: 0.9 }));
+    scr.position.z = 0.0052; phone.add(scr); phone.userData.scr = scr;
+    if (ch.userData.isAvatar) { const hand = boneOf(ch, 'Bip01_R_Hand'); if (hand) { hand.add(phone); phone.position.set(0.065, 0.034, 0.01); phone.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0))); } } // deitado na palma (+Y do osso), comprido ao longo da mão
     else ch.userData.arms[1].add(phone);
     const camM = new THREE.PerspectiveCamera(34, 0.75, 0.1, 30);
     return { g, ch, phone, camM, ox, state: 'work', t: 0, delay: (i % 4) * 0.12 + Math.floor(i / 4) * 0.08 };
@@ -668,7 +671,7 @@ export function createWorld(canvas, women, assets = null) {
       if (u.isAvatar) {
         u.mixer.update(dt);
         if (s.state === 'bip' && s.t > 0 && !u.seatedAlways) u.play('phone', 0.35);
-        if (s.state === 'bip' && s.t > 0) s.phone.material.emissiveIntensity = 1.2 + Math.sin(s.t * 18) * 0.8;
+        if (s.state === 'bip' && s.t > 0) s.phone.userData.scr.material.emissiveIntensity = 1.2 + Math.sin(s.t * 18) * 0.8;
         if (s.state === 'leave' && s.t > 0) {
           if (!u.seatedAlways) u.play('run', 0.25);
           const tgt = i % 2 ? Math.PI / 2 : -Math.PI / 2;
@@ -677,7 +680,7 @@ export function createWorld(canvas, women, assets = null) {
           s.ch.position.x += Math.sin(s.ch.rotation.y) * sp * dt;
           s.ch.position.z += Math.cos(s.ch.rotation.y) * sp * dt;
           if (u.seatedAlways) (s.ch.userData_wheels || []).forEach(w => (w.rotation.x -= dt * sp / 0.29));
-          s.phone.material.emissiveIntensity = Math.max(0.9, s.phone.material.emissiveIntensity * 0.95);
+          s.phone.userData.scr.material.emissiveIntensity = Math.max(0.9, s.phone.userData.scr.material.emissiveIntensity * 0.95);
         }
         return;
       }
@@ -689,7 +692,7 @@ export function createWorld(canvas, women, assets = null) {
         const k = Math.min(1, s.t / 0.5);
         u.arms[1].rotation.x = -1.5 * k; u.arms[1].rotation.z = 0.35 * k; u.arms[0].rotation.x *= 0.9;
         u.head.rotation.x = 0.35 * k; u.head.rotation.y = -0.2 * k;
-        s.phone.material.emissiveIntensity = 1.2 + Math.sin(s.t * 18) * 0.8;
+        s.phone.userData.scr.material.emissiveIntensity = 1.2 + Math.sin(s.t * 18) * 0.8;
         s.ch.position.y = s.t < 0.25 ? Math.sin(s.t / 0.25 * Math.PI) * 0.06 : 0; // susto
       }
       if (s.state === 'leave' && s.t > 0) { // vira e sai correndo do quadro
@@ -707,7 +710,7 @@ export function createWorld(canvas, women, assets = null) {
           u.arms[0].rotation.x = -sn * 0.8; u.arms[1].rotation.x = sn * 0.8; u.arms[1].rotation.z = 0.1;
           u.body.position.y = Math.abs(Math.cos(u.phase)) * 0.05;
         }
-        s.phone.material.emissiveIntensity = Math.max(0.9, s.phone.material.emissiveIntensity * 0.95);
+        s.phone.userData.scr.material.emissiveIntensity = Math.max(0.9, s.phone.userData.scr.material.emissiveIntensity * 0.95);
       }
     });
     const cr = canvas.getBoundingClientRect();

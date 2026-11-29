@@ -1,8 +1,8 @@
 // Roteiro da experiência: mosaico vivo → bip 21h30 → entrada na sala → Lina → aquecimento →
 // 5 rodadas (dúvida → treino lúdico → botão vermelho → pergunta do dia) → perfil e diversificação → teste final → recado → resultado.
-import { initCurio, openCurio } from './curio.js?v=9';
-import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE, WORDS } from './content.js?v=9';
-import * as sfx from './audio.js?v=9';
+import { initCurio, openCurio } from './curio.js?v=10';
+import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE, WORDS } from './content.js?v=10';
+import * as sfx from './audio.js?v=10';
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -130,7 +130,7 @@ async function cut(ms) { let left = ms; while (left > 0) { if (skipping) throw S
 // ---------- abertura ----------
 // carrega as personagens realistas enquanto a pessoa lê a abertura
 let loadPct = 0;
-const assetsPromise = import( './avatars.js?v=9')
+const assetsPromise = import( './avatars.js?v=10')
   .then(m => m.loadAll(WOMEN.map(w => w.id), ['walk', 'run', 'idle', 'phone', 'sit', 'cheer'], p => { loadPct = p; const l = $('#loadInfo'); if (l) l.textContent = `Preparando a sala secreta… ${Math.round(p * 100)}%`; }))
   .catch(e => { console.warn('Personagens não carregaram', e); return null; });
 
@@ -142,7 +142,7 @@ async function ensureWorld() {
   const assets = await assetsPromise;
   info.hidden = true;
   if (!assets) { caption('Não deu para baixar as personagens realistas. Confira a internet e toque em ⏹ Terminar → Sair para tentar de novo.'); setTimeout(() => caption(''), 6000); }
-  try { const mod = await import('./world.js?v=9'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
+  try { const mod = await import('./world.js?v=10'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
   return world;
 }
 // Curiosidades: acesso livre, fora do percurso
@@ -592,7 +592,7 @@ function result() {
       <label class="small" for="tAdj">Ajuste feito na experiência</label><textarea id="tAdj" rows="2" placeholder="Ex.: incluímos o cartão da palavra “ativo”"></textarea>
       <div class="row"><button class="cta small" id="dlTester">Baixar ficha anônima (PDF)</button></div></details>
     <p class="small">Experiência educativa. Personagens, ofertas e números são fictícios. Não é recomendação de investimento nem promessa de rentabilidade. Fontes: CVM / Portal do Investidor.</p>`, { lina: 'comemorando', tall: true });
-  const F = () => import('./ficha.js?v=9');
+  const F = () => import('./ficha.js?v=10');
   const busy = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = 'Preparando…'; try { await fn(); } catch (e) { console.warn(e); alertBox('Não deu para gerar o arquivo agora. Tente de novo.'); } btn.disabled = false; btn.textContent = t; };
   $('#dlPdf').addEventListener('click', e => busy(e.currentTarget, async () => { const m = await F(); await m.downloadPDF(m.homeSheet(data), 'minha-fichinha-de-casa.pdf'); }));
   $('#dlDoc').addEventListener('click', e => busy(e.currentTarget, async () => { const m = await F(); m.downloadDoc(m.homeSheet(data), 'minha-fichinha-de-casa.doc'); }));

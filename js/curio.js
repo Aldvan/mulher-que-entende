@@ -1,6 +1,6 @@
 // Curiosidades: a vida de cada uma das 12 (acesso opcional, fora do percurso de 15 minutos).
 // O "vídeo" é a cena 3D do lugar de trabalho dela, com legendas, rodando em loop.
-import { WOMEN, STORIES, CHANGES } from './content.js?v=9';
+import { WOMEN, STORIES, CHANGES } from './content.js?v=10';
 
 const $ = s => document.querySelector(s);
 let getWorld = null, onClose = null, timers = [], current = -1, playing = true;
