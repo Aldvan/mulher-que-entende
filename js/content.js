@@ -72,7 +72,7 @@ export const CONCEPT_LABEL = { cota: 'Cota', tokenizacao: 'Tokenização', carte
 // As 5 rodadas: dúvida de uma personagem → treino lúdico → botão vermelho → pergunta do dia.
 export const ROUNDS = [
   {
-    concept: 'cota', who: 'patty', title: 'Rodada 1 · Cota', game: 'massinha',
+    concept: 'cota', who: 'patty', asker: 'ju', askerLine: 'E eu, com R$ 2.000, viro dona do quê, exatamente?', title: 'Rodada 1 · Cota', game: 'massinha',
     say: 'Toque na massinha para dividir. Um fundo junta o dinheiro de muita gente e é dividido em partes iguais. Cada parte é uma cota.',
     analogy: 'Pense numa massinha grande dividida em 100 pedaços iguais. Quem tem 1 pedaço tem 1% da massinha.',
     example: 'Exemplo fictício: o Fundo Horizonte tem 100 cotas. Com 1 cota, a Patty tem 1% do fundo. Se o fundo vale 20% menos, a cota dela também vale 20% menos.',
@@ -85,7 +85,7 @@ export const ROUNDS = [
       why: 'Isso: a cota acompanha o fundo. Quando o fundo varia, cada cota varia junto.' },
   },
   {
-    concept: 'tokenizacao', who: 'helena', title: 'Rodada 2 · Tokenização', game: 'carimbo',
+    concept: 'tokenizacao', who: 'helena', asker: 'ana', askerLine: 'Passei a vida lendo documento oficial. O token substitui o regulamento?', title: 'Rodada 2 · Tokenização', game: 'carimbo',
     say: 'Arraste o pedaço de massinha até o carimbo. Tokenizar é criar uma representação digital da cota, que pode ser guardada e transferida pela internet.',
     analogy: 'É como o ingresso digital de um show: o QR code mostra que aquele lugar é seu.',
     example: 'Exemplo fictício: a Helena comprou 10 cotas e recebeu 10 tokens na carteira. O que ela tem direito de receber está nos documentos da oferta, que ligam cada token a uma cota.',
@@ -103,7 +103,7 @@ export const ROUNDS = [
       why: 'Isso: quem descreve o direito são os documentos da oferta.' },
   },
   {
-    concept: 'carteira', who: 'dri', title: 'Rodada 3 · Carteira', game: 'chaveiro',
+    concept: 'carteira', who: 'dri', asker: 'gabi', askerLine: 'Eu guardo tudo na nuvem. Posso deixar a frase de recuperação lá?', title: 'Rodada 3 · Carteira', game: 'chaveiro',
     say: 'A carteira digital não guarda o investimento. Ela guarda as chaves que permitem movimentar os tokens. Ajude a Dri a escolher onde guardar a frase de recuperação.',
     analogy: 'É como um chaveiro: as chaves não são a casa, mas sem elas você não entra.',
     example: 'Exemplo fictício: a Dri trocou de celular. Como guardou a frase de recuperação em papel, num lugar seguro, recuperou o acesso aos tokens. Em carteiras guardadas por uma empresa (custódia), a recuperação segue o processo da empresa.',
@@ -116,7 +116,7 @@ export const ROUNDS = [
       why: 'Isso: na custódia, quem guarda a chave é a empresa, e a recuperação segue o processo dela, sempre pelo canal oficial.' },
   },
   {
-    concept: 'registro', who: 'marta', title: 'Rodada 4 · Registro', game: 'caderno',
+    concept: 'registro', who: 'marta', asker: 'bia', askerLine: 'Se está registrado, quer dizer que é um bom negócio?', title: 'Rodada 4 · Registro', game: 'caderno',
     say: 'Um registro em blockchain é um caderno público: cada movimentação vira uma linha que todo mundo pode conferir e ninguém apaga. Encontre a linha da Marta.',
     analogy: 'É como o caderno de fiado da padaria, só que com cópia em muitos lugares e sem borracha.',
     example: 'Exemplo fictício: a Marta conferiu que 5 tokens foram para a carteira dela no dia 12, às 21h41.',
@@ -129,7 +129,7 @@ export const ROUNDS = [
       why: 'Isso: o registro mostra a movimentação, com data e carteira.' },
   },
   {
-    concept: 'risco', who: 'iara', title: 'Rodada 5 · Risco', game: 'gangorra',
+    concept: 'risco', who: 'iara', asker: 'joana', askerLine: 'Se o dólar sobe, eu ganho? E se cai?', retryWho: 'fe', title: 'Rodada 5 · Risco', game: 'gangorra',
     say: 'Mexa nos controles. Seu saldo em reais depende de duas coisas: o preço da cota em dólar e quanto o dólar vale em reais. E ainda tem a hora em que dá para resgatar.',
     analogy: 'É como medir a massinha com uma régua que encolhe e estica: a massinha pode ficar igual e a medida mudar.',
     example: 'Simulação: R$ 1.000 numa cota em dólar. A cota sobe 10% e o dólar cai 10%: em reais você fica com cerca de R$ 990, antes dos custos.',

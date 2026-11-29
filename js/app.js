@@ -1,7 +1,7 @@
 // Roteiro da experiência: mosaico vivo → bip 21h30 → entrada na sala → Lina → aquecimento →
 // 5 rodadas (dúvida → treino lúdico → botão vermelho → pergunta do dia) → perfil e diversificação → teste final → recado → resultado.
-import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE } from './content.js?v=6';
-import * as sfx from './audio.js?v=6';
+import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE } from './content.js?v=7';
+import * as sfx from './audio.js?v=7';
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -49,23 +49,28 @@ function setDots(active, done = []) {
 }
 
 // ---------- cronômetro, pausar, terminar ----------
-let paused = false, ended = false, pausedMs = 0, pauseStart = 0;
+let timeUp = false, paused = false, ended = false, pausedMs = 0, pauseStart = 0;
 const elapsed = () => Date.now() - data.t0 - pausedMs - (paused ? Date.now() - pauseStart : 0);
 setInterval(() => {
   if (!data.started) return;
   const s = Math.floor(elapsed() / 1000), mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0');
   const t = $('#timer'); t.innerHTML = `⏱ ${mm}:${ss} <small>/ 15:00</small>`; t.classList.toggle('over', s > 900);
+  if (s >= 900 && !timeUp && !ended && !paused) { timeUp = true; data.timeUpAt = 15; openDlg('time'); }
 }, 500);
 function openDlg(kind) {
   if (!paused) { paused = true; pauseStart = Date.now(); world && world.pause(); }
-  $('#pauseTitle').textContent = kind === 'end' ? 'Quer terminar?' : 'Pausado';
-  $('#pauseText').textContent = kind === 'end' ? 'Você pode ver o resultado do que já fez, voltar ao início ou continuar de onde parou.' : 'O tempo parou. Quando quiser, é só continuar.';
+  const T = {
+    pause: ['Pausado', 'O tempo parou. Quando quiser, é só continuar.', '▶ Continuar'],
+    end: ['Quer terminar?', 'Você pode ver o resultado do que já fez, voltar ao início ou continuar de onde parou.', '▶ Continuar'],
+    time: ['Deu 15 minutos ⏱', 'A atividade parou aqui. Você pode ver o resultado do que já fez ou seguir o treino até o fim.', '▶ Quero continuar'],
+  }[kind];
+  $('#pauseTitle').textContent = T[0]; $('#pauseText').textContent = T[1]; $('#dlgGo').textContent = T[2];
   $('#pauseDlg').showModal();
 }
 function resume() { if (paused) { pausedMs += Date.now() - pauseStart; paused = false; world && world.resume(); } $('#pauseDlg').close(); }
 $('#btnPause').addEventListener('click', () => openDlg('pause'));
 $('#btnEnd').addEventListener('click', () => openDlg('end'));
-$('#dlgGo').addEventListener('click', resume);
+$('#dlgGo').addEventListener('click', () => { if (timeUp && $('#dlgGo').textContent.includes('Quero')) data.continuedAfter15 = true; resume(); });
 $('#pauseDlg').addEventListener('cancel', e => { e.preventDefault(); resume(); });
 $('#dlgResult').addEventListener('click', () => { resume(); ended = true; skipping = true; $('#mosaic').hidden = true; $('#clock').hidden = true; $('#notif').hidden = true; $('#btnSkip').hidden = true; caption(''); document.body.classList.remove('cinema'); if (world) { world.endMontage(); world.finishEntrance(); world.showAll(); world.lowerButton(); } result(); });
 $('#dlgExit').addEventListener('click', () => location.reload());
@@ -83,7 +88,7 @@ async function cut(ms) { let left = ms; while (left > 0) { if (skipping) throw S
 // ---------- abertura ----------
 // carrega as personagens realistas enquanto a pessoa lê a abertura
 let loadPct = 0;
-const assetsPromise = import( './avatars.js?v=6')
+const assetsPromise = import( './avatars.js?v=7')
   .then(m => m.loadAll(WOMEN.map(w => w.id), ['walk', 'run', 'idle', 'phone', 'sit', 'cheer'], p => { loadPct = p; const l = $('#loadInfo'); if (l) l.textContent = `Preparando a sala secreta… ${Math.round(p * 100)}%`; }))
   .catch(e => { console.warn('Personagens não carregaram', e); return null; });
 
@@ -95,7 +100,7 @@ $('#btnStart').addEventListener('click', async () => {
   const assets = await assetsPromise;
   info.hidden = true;
   if (!assets) { caption('Não deu para baixar as personagens realistas. Confira a internet e toque em ⏹ Terminar → Sair para tentar de novo.'); setTimeout(() => caption(''), 6000); }
-  try { const mod = await import( './world.js?v=6'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
+  try { const mod = await import( './world.js?v=7'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
   // atalho para quem aplica o teste ou apresenta: ?rodada=1..5 ou ?rodada=perfil
   const jump = new URLSearchParams(location.search).get('rodada');
   if (jump) {
@@ -125,30 +130,24 @@ async function cinematic() {
   const cells = [...mosaic.children];
   world && world.startMontage(cells);
   try {
-    caption('Manaus, Brasília, Florianópolis… doze mulheres, doze rotinas.');
-    await cut(3800);
-    caption('Às 20h ainda tem janta, banho das crianças, louça. Por isso o encontro mudou de horário.');
-    await cut(4200);
-    caption('');
+    caption('21h30. Depois da janta e da louça, as doze param tudo.');
     const clock = $('#clock'); clock.hidden = false;
-    for (const t of ['21:28', '21:29']) { clock.textContent = t; sfx.tick(); await cut(1100); }
+    clock.textContent = '21:29'; sfx.tick(); await cut(700);
     clock.textContent = '21:30'; clock.classList.add('hit');
     sfx.bip(); $('#notif').hidden = false;
     world && world.montageBip();
-    caption('Bip. Hora da sala secreta.');
-    cells.forEach((c, i) => setTimeout(() => c.classList.add('bip'), (i % 4) * 120 + Math.floor(i / 4) * 80));
-    await cut(1200); clock.hidden = true; await cut(1300);
-    $('#notif').hidden = true;
-    caption('Cada uma larga o que está fazendo…');
+    caption('Bip! Hora da sala secreta.');
+    cells.forEach((c, i) => setTimeout(() => c.classList.add('bip'), (i % 4) * 60 + Math.floor(i / 4) * 40));
+    await cut(1100); clock.hidden = true;
+    caption('Todas correm…');
     world && world.montageLeave(); sfx.whoosh();
-    await cut(2600);
+    await cut(1100);
+    $('#notif').hidden = true;
     mosaic.hidden = true;
     if (world) {
       world.endMontage();
-      caption('…e todas se encontram no mesmo lugar.');
+      caption('…para a sala secreta. Missão de hoje: o primeiro investimento internacional.');
       const done = new Promise(r => world.playEntrance(r));
-      setTimeout(() => !skipping && caption('A porta só abre às 21h30. Lá dentro, ninguém julga pergunta.'), 5200);
-      setTimeout(() => !skipping && caption('No centro da mesa, escondido, um botão vermelho.'), 10000);
       await Promise.race([done, (async () => { while (!skipping) await sleep(80); throw SKIP; })()]);
     }
   } catch (e) { if (e !== SKIP) throw e; if (world) { world.endMontage(); world.finishEntrance(); world.showAll(); } }
@@ -166,7 +165,12 @@ async function lobby() {
   world && world.setShot('main', 1.5);
   world && world.setScreen('BEM-VINDAS', 'sala secreta · 21:30');
   sfx.startDrone();
+  if (world) { // chamada: a luz passa por cada uma das 12
+    for (const w of WOMEN) { if (ended) break; world.highlight(w.id); caption(`${w.name} · ${w.job}`); await sleep(260); }
+    world.highlight(null); caption('As 12 estão aqui.'); await sleep(500); caption('');
+  }
   sheet(`<h2>Sala Secreta</h2><h3>Oi! Eu sou a Lina.</h3>
+    <div class="box mission"><b class="lbl">Missão de hoje</b>Treinar, juntas, para o <b>primeiro investimento internacional</b>. As 12 estão na mesa e cada uma traz uma dúvida de verdade: ${WOMEN.map(w => w.name).join(', ')}.</div>
     <p class="say">Ando sempre com minha caixa de massinha. Nela mora a <b>Glina</b>, minha amiga imaginária. Hoje a massinha vai me ajudar a explicar palavras que parecem coisa de milionário ou de golpe: <b>cota, token, carteira, registro e risco</b>.</p>
     <p class="say">São coisas que aparecem quando alguém fala em investir <b>lá fora</b> (o tal do “offshore”). Ninguém aqui vai te vender nada.</p>
     <div class="box"><b class="lbl">O caminho de hoje · cerca de 15 minutos</b>
@@ -210,8 +214,11 @@ async function round(i) {
   world && world.setScreen(CONCEPT_LABEL[R.concept].toUpperCase(), `rodada ${i + 1} de 5`);
   world && world.focusOn(R.who);
   // A) dúvida
-  sheet(`<h2>${R.title}</h2><div class="who"><span><b>${who.name}, ${who.job.toLowerCase()}:</b> “${who.doubt}”</span></div>
-    <p class="say">Boa pergunta, ${who.name}. Antes de responder, treino!</p>
+  const ask = R.asker ? W[R.asker] : null;
+  if (ask && world) setTimeout(() => !ended && world.focusOn(ask.id, 1.4), 2800);
+  sheet(`<p class="mission">Primeiro investimento internacional · passo ${i + 1} de 5</p><h2>${R.title}</h2><div class="who"><span><b>${who.name}, ${who.job.toLowerCase()}:</b> “${who.doubt}”</span></div>
+    ${ask ? `<div class="who two"><span><b>${ask.name}, ${ask.job.toLowerCase()}:</b> “${R.askerLine}”</span></div>` : ''}
+    <p class="say">Boa pergunta${ask ? 's' : ''}, ${who.name}${ask ? ` e ${ask.name}` : ''}. Antes de responder, treino!</p>
     <div class="row end"><button class="cta" id="go">Começar o treino</button></div>`, { lina: 'pensando' });
   await waitClick('#go');
   // B) treino lúdico
@@ -229,9 +236,9 @@ async function round(i) {
   // D) pergunta do dia (+ segunda chance adaptada)
   const first = await askQuestion(R.question, `${R.title} · pergunta do dia`, who);
   let second = null;
-  if (!first) second = await askQuestion(R.retry, `${R.title} · outra situação`, who, true);
+  if (!first) second = await askQuestion(R.retry, `${R.title} · outra situação`, R.retryWho ? W[R.retryWho] : who, true);
   data.rounds[R.concept] = { firstTry: first, retry: second };
-  world && world.lowerButton();
+  world && world.lowerButton(); world && world.highlight(null);
   if (i < ROUNDS.length - 1) round(i + 1); else profile();
 }
 
@@ -250,6 +257,7 @@ async function redButton() {
 }
 
 async function askQuestion(Q, title, who, isRetry = false) {
+  world && who && world.highlight(who.id);
   sheet(`<h2>${title}</h2><h3>${Q.q}</h3><p class="small">👉 Toque na resposta que você acha certa.</p><div class="opts">${Q.options.map((o, k) => `<button class="opt" data-k="${k}">${o}</button>`).join('')}</div><div id="fb"></div>`, { lina: 'pensando' });
   const k = await new Promise(r => bodyEl.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => r(+b.dataset.k), { once: true })));
   const ok = k === Q.correct;

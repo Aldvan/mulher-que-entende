@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { cloneAvatar } from './avatars.js?v=6';
+import { cloneAvatar } from './avatars.js?v=7';
 
 const TABLE_R = 1.45;
 const SEAT_R = 2.05;
@@ -415,6 +415,26 @@ export function createWorld(canvas, women, assets = null) {
   });
   const byId = Object.fromEntries(women.map((w, i) => [w.id, i]));
 
+  // luz de destaque: acende sobre quem está falando ou sendo citada
+  const hiLight = new THREE.SpotLight('#fff3d6', 0, 7, 0.32, 0.45, 1.2);
+  hiLight.position.set(0, 4.6, 0); scene.add(hiLight, hiLight.target);
+  const hiRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 48), new THREE.MeshBasicMaterial({ color: '#ffd98a', transparent: true, opacity: 0, depthWrite: false }));
+  hiRing.rotation.x = -Math.PI / 2; hiRing.position.y = 0.015; scene.add(hiRing);
+  const hi = { id: null, k: 0, pulse: 0 };
+  function highlight(id) {
+    hi.id = id && byId[id] !== undefined ? id : null; hi.pulse = 0;
+    if (!hi.id) return;
+    const s = seats[byId[hi.id]];
+    const out = s.pos.clone().multiplyScalar(1.18);
+    hiLight.position.set(out.x, 4.4, out.z); hiLight.target.position.set(s.pos.x, 0.9, s.pos.z); hiLight.target.updateMatrixWorld();
+    hiRing.position.set(s.pos.x, 0.015, s.pos.z);
+  }
+  function updateHighlight(dt, time) {
+    hi.k += ((hi.id ? 1 : 0) - hi.k) * Math.min(1, dt * 5); hi.pulse += dt;
+    hiLight.intensity = 26 * hi.k * (1 + Math.max(0, 1 - hi.pulse) * 0.5);
+    hiRing.material.opacity = 0.55 * hi.k * (0.75 + Math.sin(time * 3) * 0.25);
+  }
+
   // pós-processamento (bloom)
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
@@ -449,6 +469,7 @@ export function createWorld(canvas, women, assets = null) {
   };
   function setShot(name, dur, onDone) { const [p, l] = SHOTS[name](); shot(p, l, dur, onDone); }
   function focusOn(id, dur = 1.8) {
+    highlight(id);
     const s = seats[byId[id]];
     const dir = s.pos.clone().normalize();
     // câmera do outro lado da mesa, olhando para ela por cima do tampo
@@ -461,29 +482,34 @@ export function createWorld(canvas, women, assets = null) {
   // ---------- Entrada cinematográfica ----------
   let entrance = null;
   function playEntrance(onDone) {
-    const order = women.map((_, i) => i).sort((a, b) => ((a * 5) % 12) - ((b * 5) % 12));
-    entrance = { t: 0, onDone, done: false, walkers: order.map((i, k) => {
+    // Sem colisões: quem vai mais longe entra primeiro; cada uma contorna a mesa pelo lado mais curto,
+    // em fila (mesma velocidade, intervalo fixo), e só sai do anel na altura da própria cadeira.
+    const entry = DOOR.clone().add(new THREE.Vector3(0.6, 0, 1.6));
+    const a0 = Math.atan2(entry.x, entry.z);
+    const RING = SEAT_R + 0.95;
+    const info = women.map((_, i) => { let da = seats[i].angle - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; return { i, da }; });
+    const cw = info.filter(o => o.da < 0).sort((a, b) => a.da - b.da);   // mais longe primeiro
+    const ccw = info.filter(o => o.da >= 0).sort((a, b) => b.da - a.da);
+    const order = []; while (cw.length || ccw.length) { if (ccw.length) order.push(ccw.shift()); if (cw.length) order.push(cw.shift()); }
+    const SPEED = 2.9, GAP = 0.34;
+    entrance = { t: 0, onDone, done: false, walkers: order.map(({ i, da }, k) => {
       const c = chars[i], s = seats[i];
-      // contorna a mesa pelo anel externo (ninguém atravessa a mesa nem as cadeiras)
-      const RING = SEAT_R + 0.85;
-      const entry = DOOR.clone().add(new THREE.Vector3(0.4, 0, 1.2));
-      let a0 = Math.atan2(entry.x, entry.z), a1 = s.angle;
-      let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
-      const path = [DOOR.clone().add(new THREE.Vector3(0, 0, -1.2)), entry];
-      const steps = Math.max(1, Math.ceil(Math.abs(da) / 0.3));
+      const path = [DOOR.clone().add(new THREE.Vector3(0, 0, -1.4)), DOOR.clone().add(new THREE.Vector3(0.1, 0, 0.3)), entry];
+      const steps = Math.max(1, Math.ceil(Math.abs(da) / 0.22));
       for (let q = 0; q <= steps; q++) { const ang = a0 + (da * q) / steps; path.push(new THREE.Vector3(Math.sin(ang) * RING, 0, Math.cos(ang) * RING)); }
+      // chega por trás da cadeira, encostada nela (não atravessa o encosto)
+      path.push(new THREE.Vector3(Math.sin(s.angle) * (SEAT_R + 0.5), 0, Math.cos(s.angle) * (SEAT_R + 0.5)));
       path.push(s.pos.clone());
       let len = 0; const segs = [];
       for (let j = 0; j < path.length - 1; j++) { const d = path[j].distanceTo(path[j + 1]); segs.push(d); len += d; }
       c.visible = false; if (!c.userData.seatedAlways) setPose(c, 0);
-      return { c, s, path, segs, len, start: 1.4 + k * 0.62, speed: c.userData.isAvatar ? 1.35 : 1.75, arrived: false, sitT: 0 };
+      return { c, s, path, segs, len, start: 0.35 + k * GAP, speed: SPEED, arrived: false, sitT: 0 };
     }) };
-    // abre a porta e acende o corredor
     doorAnim = 0;
-    shot(new THREE.Vector3(-1.4, 1.5, -2.6), new THREE.Vector3(-3.6, 1.3, -6.9), 0.01);
-    setTimeout(() => shot(new THREE.Vector3(-0.6, 1.9, -1.4), new THREE.Vector3(-2.4, 1.0, -4.6), 4.5), 50);
-    setTimeout(() => entrance && !entrance.done && shot(new THREE.Vector3(4.4, 2.6, 3.6), new THREE.Vector3(0, 0.9, 0), 5), 4800);
-    setTimeout(() => entrance && !entrance.done && setShot('main', 3.5), 10500);
+    shot(new THREE.Vector3(-1.2, 1.6, -2.4), new THREE.Vector3(-3.6, 1.2, -6.9), 0.01);
+    setTimeout(() => shot(new THREE.Vector3(-0.2, 2.1, -0.8), new THREE.Vector3(-2.2, 0.9, -4.2), 1.6), 30);
+    setTimeout(() => entrance && !entrance.done && shot(new THREE.Vector3(4.6, 3.0, 3.8), new THREE.Vector3(0, 0.8, 0), 2.6), 1700);
+    setTimeout(() => entrance && !entrance.done && setShot('main', 2.4), 4600);
   }
   let doorAnim = -1;
   function finishEntrance() {
@@ -515,7 +541,7 @@ export function createWorld(canvas, women, assets = null) {
         const target = Math.atan2(b.x - a.x, b.z - a.z);
         c.rotation.y += angleDiff(c.rotation.y, target) * Math.min(1, dt * 8);
         u.phase = (u.phase || 0) + dt * wk.speed * 5.2;
-        if (u.isAvatar) { if (u.seatedAlways) (c.userData_wheels || []).forEach(w => (w.rotation.x -= dt * wk.speed / 0.29)); else u.play('walk', 0.3); }
+        if (u.isAvatar) { if (u.seatedAlways) (c.userData_wheels || []).forEach(w => (w.rotation.x -= dt * wk.speed / 0.29)); else u.play(j >= wk.segs.length - 2 ? 'walk' : 'run', 0.25); }
         else if (u.seatedAlways) { (c.userData_wheels || []).forEach(w => (w.rotation.x -= dt * wk.speed / 0.29)); }
         else {
           const s = Math.sin(u.phase);
@@ -527,7 +553,7 @@ export function createWorld(canvas, women, assets = null) {
         if (lt * wk.speed >= wk.len) { wk.arrived = true; c.position.copy(wk.s.pos); }
       } else if (wk.sitT < 1) {
         allSeated = false;
-        wk.sitT = Math.min(1, wk.sitT + dt * 1.8);
+        wk.sitT = Math.min(1, wk.sitT + dt * 2.6);
         c.rotation.y += angleDiff(c.rotation.y, wk.s.rotY) * Math.min(1, dt * 10);
         if (!u.isAvatar) u.arms.forEach(a => (a.rotation.x *= 0.85));
         if (!u.seatedAlways) setPose(c, easeInOut(wk.sitT));
@@ -608,7 +634,7 @@ export function createWorld(canvas, women, assets = null) {
     const key = new THREE.SpotLight('#fff0dc', 18, 9, 0.8, 0.7, 1.4); key.position.set(1.2, 3.5, 2.5); key.target.position.set(0, 0.9, 0); g.add(key, key.target);
     const rimL = new THREE.PointLight(wm.bg[1], 5, 6, 1.5); rimL.position.set(-1.5, 2, -1); g.add(rimL);
     const ch = makeChar(wm, false); ch.rotation.y = 0.35; g.add(ch);
-    const phone = mesh(new THREE.BoxGeometry(0.06, 0.11, 0.01), new THREE.MeshStandardMaterial({ color: '#111', emissive: '#25d366', emissiveIntensity: 0 }), 0, -0.6, 0.06);
+    const phone = mesh(new THREE.BoxGeometry(0.085, 0.16, 0.014), new THREE.MeshStandardMaterial({ color: '#0d0d0f', emissive: '#5fe0a0', emissiveIntensity: 0.9, roughness: 0.3 }), 0, -0.6, 0.06);
     if (ch.userData.isAvatar) { const hand = boneOf(ch, 'Bip01_R_Hand'); if (hand) { hand.add(phone); phone.position.set(0.08, 0.02, 0); phone.rotation.set(0, 0, Math.PI / 2); } }
     else ch.userData.arms[1].add(phone);
     const camM = new THREE.PerspectiveCamera(34, 0.75, 0.1, 30);
@@ -651,7 +677,7 @@ export function createWorld(canvas, women, assets = null) {
           s.ch.position.x += Math.sin(s.ch.rotation.y) * sp * dt;
           s.ch.position.z += Math.cos(s.ch.rotation.y) * sp * dt;
           if (u.seatedAlways) (s.ch.userData_wheels || []).forEach(w => (w.rotation.x -= dt * sp / 0.29));
-          s.phone.material.emissiveIntensity *= 0.95;
+          s.phone.material.emissiveIntensity = Math.max(0.9, s.phone.material.emissiveIntensity * 0.95);
         }
         return;
       }
@@ -681,7 +707,7 @@ export function createWorld(canvas, women, assets = null) {
           u.arms[0].rotation.x = -sn * 0.8; u.arms[1].rotation.x = sn * 0.8; u.arms[1].rotation.z = 0.1;
           u.body.position.y = Math.abs(Math.cos(u.phase)) * 0.05;
         }
-        s.phone.material.emissiveIntensity *= 0.95;
+        s.phone.material.emissiveIntensity = Math.max(0.9, s.phone.material.emissiveIntensity * 0.95);
       }
     });
     const cr = canvas.getBoundingClientRect();
@@ -723,6 +749,7 @@ export function createWorld(canvas, women, assets = null) {
     updateEntrance(dt);
     updateButton(dt, time);
     updateCheer(dt, time);
+    updateHighlight(dt, time);
     // respiração das personagens sentadas
     if (!entrance) chars.forEach((c, i) => { const u = c.userData; if (c.visible && !u.isAvatar) { u.head.rotation.y = Math.sin(time * 0.4 + i) * 0.12; u.head.rotation.x = Math.sin(time * 0.6 + i * 2) * 0.04; } });
     dust.rotation.y += dt * 0.03;
@@ -732,7 +759,7 @@ export function createWorld(canvas, women, assets = null) {
   frame();
 
   return {
-    playEntrance, finishEntrance, showAll, startMontage, montageBip, montageLeave, endMontage, setShot, focusOn, raiseButton, lowerButton, pressButton, celebrate, setScreen,
+    playEntrance, finishEntrance, showAll, startMontage, montageBip, montageLeave, endMontage, setShot, focusOn, highlight, raiseButton, lowerButton, pressButton, celebrate, setScreen,
     pause() { running = false; }, resume() { if (!running) { running = true; clock.getDelta(); frame(); } },
     buttonReady: () => btn.state === 'ready',
   };

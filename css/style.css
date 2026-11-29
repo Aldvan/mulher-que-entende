@@ -208,3 +208,9 @@ dialog h2 { font-family: Georgia, serif; margin-top: 0; }
 .steps small { color: var(--muted); }
 html.f1 .sheet-in, html.f1 dialog, html.f1 .caption { zoom: 1.15; } html.f2 .sheet-in, html.f2 dialog, html.f2 .caption { zoom: 1.3; }
 @media (max-width: 360px) { .pill { padding: 6px 8px; font-size: 12px; } .tools .icon { width: 32px; height: 32px; } }
+
+/* missão e segunda personagem que pergunta */
+p.mission { margin: 0 0 .2rem; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--green); font-weight: 700; }
+.box.mission { border-left: 3px solid var(--green); }
+.who.two { margin-top: .4rem; opacity: .95; }
+.who.two span { border-color: var(--rose); }
