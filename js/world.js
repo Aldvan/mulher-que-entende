@@ -269,6 +269,7 @@ export function createWorld(canvas, women) {
   for (const [x, y, z, r] of walls) {
     const wl = mesh(new THREE.PlaneGeometry(14, 4.5), wallM, x, y, z); wl.rotation.y = r; scene.add(wl);
     for (let i = -6; i <= 6; i += 1.5) {
+      if (z === -7 && (Math.abs(i - DOOR.x) < 1.4 || Math.abs(i - 1.6) < 2.3)) continue;
       const p = mesh(new THREE.BoxGeometry(1.3, 2.6, 0.04), panelM);
       p.position.set(x, 1.5, z); p.rotation.y = r; p.translateX(i); p.translateZ(0.03); scene.add(p);
     }
@@ -276,29 +277,28 @@ export function createWorld(canvas, women) {
   const ceil = mesh(new THREE.PlaneGeometry(14, 14), mat('#0b0f1a')); ceil.rotation.x = Math.PI / 2; ceil.position.y = 4.5; scene.add(ceil);
 
   // porta (com luz do corredor)
-  const doorGlow = mesh(new THREE.PlaneGeometry(1.2, 2.3), new THREE.MeshBasicMaterial({ color: '#ffcf8a' }), DOOR.x, 1.15, -6.94);
+  const doorGlow = mesh(new THREE.PlaneGeometry(1.2, 2.3), new THREE.MeshBasicMaterial({ color: '#ffcf8a' }), DOOR.x, 1.15, -6.88);
   doorGlow.material.color.setScalar(0.05); scene.add(doorGlow);
   const frameM = mat('#3a2a22');
   scene.add(mesh(new THREE.BoxGeometry(1.4, 0.1, 0.12), frameM, DOOR.x, 2.35, -6.92));
   for (const s of [-1, 1]) scene.add(mesh(new THREE.BoxGeometry(0.1, 2.4, 0.12), frameM, DOOR.x + 0.65 * s, 1.2, -6.92));
-  const doorLeaf = new THREE.Group(); doorLeaf.position.set(DOOR.x - 0.6, 0, -6.9);
+  const doorLeaf = new THREE.Group(); doorLeaf.position.set(DOOR.x - 0.6, 0, -6.84);
   doorLeaf.add(mesh(new THREE.BoxGeometry(1.2, 2.3, 0.06), mat('#5a1f2c', { roughness: 0.5 }), 0.6, 1.15, 0));
   doorLeaf.add(mesh(new THREE.SphereGeometry(0.04, 10, 8), mat('#d4b06a', { metalness: 1, roughness: 0.2 }), 1.05, 1.1, 0.05));
   scene.add(doorLeaf);
 
   // letreiro neon e tela
   const neon = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: neonTex('SALA SECRETA', '#ff6f9a'), transparent: true }));
-  neon.position.set(1.6, 3.55, -6.95); scene.add(neon);
+  neon.position.set(1.6, 3.55, -6.86); scene.add(neon);
   const screenCanvas = document.createElement('canvas'); screenCanvas.width = 1024; screenCanvas.height = 576;
-  const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace;
+  const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.8), new THREE.MeshBasicMaterial({ map: screenTex }));
-  screen.position.set(1.6, 2.1, -6.94); scene.add(screen);
-  scene.add(mesh(new THREE.BoxGeometry(3.35, 1.95, 0.06), mat('#05070c'), 1.6, 2.1, -6.97));
+  screen.position.set(1.6, 2.1, -6.84); scene.add(screen);
+  scene.add(mesh(new THREE.BoxGeometry(3.35, 1.95, 0.06), mat('#05070c'), 1.6, 2.1, -6.89));
   function setScreen(a, b = '') {
     const g = screenCanvas.getContext('2d');
     const grd = g.createLinearGradient(0, 0, 1024, 576); grd.addColorStop(0, '#0f2a3a'); grd.addColorStop(1, '#2a1030');
     g.fillStyle = grd; g.fillRect(0, 0, 1024, 576);
-    g.fillStyle = 'rgba(255,255,255,0.05)'; for (let y = 0; y < 576; y += 6) g.fillRect(0, y, 1024, 2);
     g.textAlign = 'center'; g.fillStyle = '#ffd7e3'; g.font = '700 86px "Trebuchet MS", sans-serif'; g.fillText(a, 512, 260);
     g.fillStyle = '#9fe3c8'; g.font = '500 48px "Trebuchet MS", sans-serif'; g.fillText(b, 512, 360);
     screenTex.needsUpdate = true;
@@ -310,7 +310,7 @@ export function createWorld(canvas, women) {
   [[-6.95, 2.2, -2.5], [-6.95, 2.2, 1.5], [6.95, 2.2, -1]].forEach(([x, y, z], i) => {
     const f = mesh(new THREE.BoxGeometry(0.05, 1.1, 0.8), mat('#111')); f.position.set(x, y, z); scene.add(f);
     const art = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0), new THREE.MeshStandardMaterial({ color: frameColors[i], emissive: frameColors[i], emissiveIntensity: 0.25, roughness: 0.9 }));
-    art.position.set(x + (x < 0 ? 0.03 : -0.03), y, z); art.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(art);
+    art.position.set(x + (x < 0 ? 0.06 : -0.06), y, z); art.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(art);
   });
   for (const [x, z] of [[-6.2, -6.2], [6.2, -6.2], [6.2, 5.5], [-6.2, 5.5]]) {
     scene.add(mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.5, 16), mat('#c9b79a'), x, 0.25, z));
@@ -413,9 +413,10 @@ export function createWorld(canvas, women) {
   function focusOn(id, dur = 1.8) {
     const s = seats[byId[id]];
     const dir = s.pos.clone().normalize();
-    const p = dir.clone().multiplyScalar(isPortrait() ? 0.15 : 0.45).add(new THREE.Vector3(0, 1.32, 0));
-    p.add(new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(0.35));
-    const l = s.pos.clone().add(new THREE.Vector3(0, isPortrait() ? 0.7 : 1.08, 0));
+    // câmera do outro lado da mesa, olhando para ela por cima do tampo
+    const p = dir.clone().multiplyScalar(-0.9).add(new THREE.Vector3(0, 1.75, 0));
+    p.add(new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(0.25));
+    const l = s.pos.clone().add(new THREE.Vector3(0, isPortrait() ? 0.55 : 1.0, 0));
     shot(p, l, dur);
   }
 
