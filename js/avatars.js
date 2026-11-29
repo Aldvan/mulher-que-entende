@@ -43,13 +43,21 @@ function dressMaterials(root, id) {
   });
 }
 
+// modelos que compartilham a mesma malha (as 12 teens usam a base jovem com texturas próprias)
+const baseCache = {};
+function loadModel(id) {
+  const base = manifest[id] && manifest[id]._base;
+  if (!base) return loader.loadAsync(`${BASE}avatars/${id}/model.glb`).then(g => g.scene);
+  baseCache[base] ||= loader.loadAsync(`${BASE}avatars/${base}/model.glb`).then(g => { g.scene.traverse(o => { o.name = o.name.replace(/^Bip02/, 'Bip01'); }); return g.scene; });
+  return baseCache[base].then(sc => SkeletonUtils.clone(sc));
+}
 export async function loadAll(ids, clipNames, onProgress = () => {}) {
   manifest = await (await fetch(`${BASE}avatars/manifest.json`)).json();
   const total = ids.length + clipNames.length; let done = 0;
   const tick = () => onProgress(++done / total);
   const models = {}, clips = {};
   await Promise.all([
-    ...ids.map(id => loader.loadAsync(`${BASE}avatars/${id}/model.glb`).then(g => { dressMaterials(g.scene, id); models[id] = g.scene; tick(); })),
+    ...ids.map(id => loadModel(id).then(scene => { dressMaterials(scene, id); models[id] = scene; tick(); })),
     ...clipNames.map(n => loader.loadAsync(`${BASE}anims/${n}.glb`).then(g => {
       const c = g.animations[0]; c.name = n;
       // só ossos do corpo: tira trilhas de malha e de posição de dedos/rosto que não existem em todas
@@ -57,7 +65,23 @@ export async function loadAll(ids, clipNames, onProgress = () => {}) {
       clips[n] = c; tick();
     })),
   ]);
-  return { models, clips };
+  // clipes para a base jovem: só rotações + deslocamento da raiz na escala do corpo dela
+  let teen = null;
+  const teenId = ids.find(id => manifest[id] && manifest[id]._base), adultId = ids.find(id => !(manifest[id] && manifest[id]._base));
+  if (teenId && adultId) {
+    const hip = sc => { let b = null; sc.traverse(o => { if (!b && o.name === 'Bip01') b = o; }); return b ? b.position.length() : 1; };
+    const ratio = hip(models[teenId]) / hip(models[adultId]);
+    const clipsTeen = {};
+    for (const [n, c] of Object.entries(clips)) {
+      const tracks = c.tracks.filter(t => !/\.position$/.test(t.name) || t.name === 'Bip01.position').map(t => {
+        if (t.name !== 'Bip01.position') return t;
+        const t2 = t.clone(); for (let i = 0; i < t2.values.length; i++) t2.values[i] *= ratio; return t2;
+      });
+      clipsTeen[n] = new THREE.AnimationClip(n, c.duration, tracks);
+    }
+    teen = { clips: clipsTeen, scale: 0.92 / ratio };
+  }
+  return { models, clips, teen };
 }
 
 export const cloneAvatar = src => SkeletonUtils.clone(src);

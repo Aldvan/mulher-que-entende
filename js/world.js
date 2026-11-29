@@ -4,7 +4,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { cloneAvatar } from './avatars.js?v=11';
+import { cloneAvatar } from './avatars.js?v=13';
 
 const TABLE_R = 1.45;
 const SEAT_R = 2.05;
@@ -202,7 +202,8 @@ function makeAvatarChar(w, assets, doClone) {
   root.add(model);
   const mixer = new THREE.AnimationMixer(model);
   const actions = {};
-  for (const [n, c] of Object.entries(assets.clips)) actions[n] = mixer.clipAction(c);
+  const clipSet = w.teen && assets.teen ? assets.teen.clips : assets.clips;
+  for (const [n, c] of Object.entries(clipSet)) actions[n] = mixer.clipAction(c);
   const u = { isAvatar: true, mixer, actions, current: null, model, seatedAlways: w.acc.includes('wheelchair') };
   u.play = (n, fade = 0.4) => {
     if (u.current === n || !actions[n]) return;
@@ -214,10 +215,7 @@ function makeAvatarChar(w, assets, doClone) {
     u.current = n;
   };
   root.userData = u;
-  if (w.teen) { // proporções de 15 anos: mais baixa, cabeça um pouco maior, ombros mais estreitos
-    model.scale.multiplyScalar(0.88);
-    model.traverse(o => { if (o.name === 'Bip01_Head') o.scale.setScalar(1.1); if (/^Bip01_[LR]_Clavicle$/.test(o.name)) o.scale.setScalar(0.94); });
-  }
+  if (w.teen && assets.teen) model.scale.multiplyScalar(assets.teen.scale); // base jovem, na altura de uma adolescente
   if (u.seatedAlways) {
     const { chair, wheels } = makeWheelchair();
     root.add(chair); root.userData_wheels = wheels;
@@ -296,16 +294,17 @@ export function createWorld(canvas, women, assets = null, opts = {}) {
   spot.position.set(0, 4.2, 0.3); spot.target.position.set(0, 0.7, 0);
   spot.castShadow = true; spot.shadow.mapSize.set(lowEnd ? 1024 : 2048, lowEnd ? 1024 : 2048); spot.shadow.bias = -0.0004;
   scene.add(spot, spot.target);
-  const rose = new THREE.PointLight('#e37e9c', 14, 12, 1.6); rose.position.set(4.5, 2.6, -4.5); scene.add(rose);
-  const green = new THREE.PointLight('#4fc39a', 10, 12, 1.6); green.position.set(-5, 2.2, 3); scene.add(green);
+  const rose = new THREE.PointLight(opts.teen ? '#ff4fd8' : '#e37e9c', opts.teen ? 22 : 14, 12, 1.6); rose.position.set(4.5, 2.6, -4.5); scene.add(rose);
+  const green = new THREE.PointLight(opts.teen ? '#4ff2ff' : '#4fc39a', opts.teen ? 18 : 10, 12, 1.6); green.position.set(-5, 2.2, 3); scene.add(green);
   const doorLight = new THREE.PointLight('#ffcf8a', 0, 7, 1.8); doorLight.position.set(DOOR.x, 1.8, DOOR.z + 0.6); scene.add(doorLight);
   const buttonLight = new THREE.PointLight('#ff2a2a', 0, 3.5, 2); buttonLight.position.set(0, 1.2, 0); scene.add(buttonLight);
 
   // sala
   const floor = mesh(new THREE.PlaneGeometry(16, 16), mat('#ffffff', { map: woodTex(), roughness: 0.55 }));
   floor.rotation.x = -Math.PI / 2; scene.add(floor);
-  const wallM = mat('#1a2540', { roughness: 0.9 });
-  const panelM = mat('#223055', { roughness: 0.8 });
+  const TEENQG = !!opts.teen; // versão Teens: o QG secreto, com LED, pôsteres e pufes
+  const wallM = mat(TEENQG ? '#2a1846' : '#1a2540', { roughness: 0.9 });
+  const panelM = mat(TEENQG ? '#3a2260' : '#223055', { roughness: 0.8 });
   const walls = [
     [0, 2.25, -7, 0], [-7, 2.25, 0, Math.PI / 2], [7, 2.25, 0, -Math.PI / 2], [0, 2.25, 7, Math.PI],
   ];
@@ -331,7 +330,7 @@ export function createWorld(canvas, women, assets = null, opts = {}) {
   scene.add(doorLeaf);
 
   // letreiro neon e tela
-  const neon = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: neonTex('SALA SECRETA', '#ff6f9a'), transparent: true }));
+  const neon = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: neonTex(TEENQG ? 'QG SECRETO' : 'SALA SECRETA', TEENQG ? '#5ff2ff' : '#ff6f9a'), transparent: true }));
   neon.position.set(1.6, 3.55, -6.86); scene.add(neon);
   const screenCanvas = document.createElement('canvas'); screenCanvas.width = 1024; screenCanvas.height = 576;
   const screenTex = new THREE.CanvasTexture(screenCanvas); screenTex.colorSpace = THREE.SRGBColorSpace; screenTex.anisotropy = 8;
@@ -340,30 +339,44 @@ export function createWorld(canvas, women, assets = null, opts = {}) {
   scene.add(mesh(new THREE.BoxGeometry(3.35, 1.95, 0.06), mat('#05070c'), 1.6, 2.1, -6.89));
   function setScreen(a, b = '') {
     const g = screenCanvas.getContext('2d');
-    const grd = g.createLinearGradient(0, 0, 1024, 576); grd.addColorStop(0, '#0f2a3a'); grd.addColorStop(1, '#2a1030');
+    const grd = g.createLinearGradient(0, 0, 1024, 576); grd.addColorStop(0, TEENQG ? '#3a0f5a' : '#0f2a3a'); grd.addColorStop(1, TEENQG ? '#0f3a5a' : '#2a1030');
     g.fillStyle = grd; g.fillRect(0, 0, 1024, 576);
     g.textAlign = 'center'; g.fillStyle = '#ffd7e3'; g.font = '700 86px "Trebuchet MS", sans-serif'; g.fillText(a, 512, 260);
     g.fillStyle = '#9fe3c8'; g.font = '500 48px "Trebuchet MS", sans-serif'; g.fillText(b, 512, 360);
     screenTex.needsUpdate = true;
   }
-  setScreen('21:30', 'hora da sala secreta');
+  setScreen('21:30', TEENQG ? 'bora pro QG' : 'hora da sala secreta');
+  if (TEENQG) { // QG teen: fita de LED, varal de luzinhas, pôsteres, tapete e pufes
+    for (const [x, z, r] of [[0, -6.97, 0], [-6.97, 0, Math.PI / 2], [6.97, 0, -Math.PI / 2], [0, 6.97, Math.PI]]) {
+      for (const [y, c] of [[4.2, '#ff4fd8'], [0.08, '#4ff2ff']]) { const led = mesh(new THREE.BoxGeometry(13.8, 0.05, 0.03), new THREE.MeshBasicMaterial({ color: c }), x, y, z); led.rotation.y = r; scene.add(led); }
+    }
+    for (let i = 0; i < 26; i++) { const t = i / 25, x = -6.2 + t * 12.4, y = 3.9 - Math.sin(t * Math.PI * 3) ** 2 * 0.35; scene.add(mesh(new THREE.SphereGeometry(0.05, 8, 6), new THREE.MeshBasicMaterial({ color: ['#ffd27a', '#ff8ad8', '#8af7ff'][i % 3] }), x, y, -6.9)); }
+    const posterC = ['#ff6fb5', '#6fd3ff', '#ffd25f', '#9b7bff', '#5fe0a0', '#ff8a5f'];
+    [[-6.93, 2.3, -4.5], [-6.93, 2.0, -0.8], [-6.93, 2.4, 3.2], [6.93, 2.2, -4.0], [6.93, 2.5, 0.5], [6.93, 2.0, 4.2]].forEach(([x, y, z], i) => {
+      const pst = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 1.25), new THREE.MeshStandardMaterial({ map: canvasTex(128, 176, (g, W, H) => { g.fillStyle = posterC[i]; g.fillRect(0, 0, W, H); g.fillStyle = '#ffffff55'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(Math.random() * W, Math.random() * H, 8 + Math.random() * 30, 0, 7); g.fill(); } g.fillStyle = '#1b1030'; g.font = '700 22px sans-serif'; g.textAlign = 'center'; g.fillText(['SONHA', 'BORA', 'FOCO', 'VAI!', 'GLINA', 'LIVE'][i], W / 2, H - 20); }), emissive: posterC[i], emissiveIntensity: 0.18, roughness: 0.8 }));
+      pst.position.set(x, y, z); pst.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(pst);
+    });
+    const rug = mesh(new THREE.CircleGeometry(3.4, 64), new THREE.MeshStandardMaterial({ map: canvasTex(256, 256, (g, W) => { for (let r = 8; r > 0; r--) { g.fillStyle = ['#8a3a78', '#2f6f7a', '#7a5a2a', '#4a3a8a'][r % 4]; g.beginPath(); g.arc(W / 2, W / 2, (r / 8) * W / 2, 0, 7); g.fill(); } }), roughness: 1 }), 0, 0.006, 0);
+    rug.rotation.x = -Math.PI / 2; scene.add(rug);
+    for (const [x, z, c] of [[-5.6, -5.4, '#ff6fb5'], [5.6, -5.4, '#6fd3ff'], [5.4, 5.2, '#ffd25f'], [-5.4, 5.2, '#9b7bff'], [-6.0, 1.2, '#5fe0a0']]) { const b = mesh(new THREE.SphereGeometry(0.55, 20, 14), mat(c, { roughness: 0.9 }), x, 0.32, z); b.scale.y = 0.6; scene.add(b); }
+  }
 
   // quadros e plantas
   const frameColors = ['#4fc39a', '#e37e9c', '#f2b35a'];
-  [[-6.95, 2.2, -2.5], [-6.95, 2.2, 1.5], [6.95, 2.2, -1]].forEach(([x, y, z], i) => {
+  (TEENQG ? [] : [[-6.95, 2.2, -2.5], [-6.95, 2.2, 1.5], [6.95, 2.2, -1]]).forEach(([x, y, z], i) => {
     const f = mesh(new THREE.BoxGeometry(0.05, 1.1, 0.8), mat('#111')); f.position.set(x, y, z); scene.add(f);
     const art = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0), new THREE.MeshStandardMaterial({ color: frameColors[i], emissive: frameColors[i], emissiveIntensity: 0.25, roughness: 0.9 }));
     art.position.set(x + (x < 0 ? 0.06 : -0.06), y, z); art.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(art);
   });
-  for (const [x, z] of [[-6.2, -6.2], [6.2, -6.2], [6.2, 5.5], [-6.2, 5.5]]) {
+  for (const [x, z] of TEENQG ? [] : [[-6.2, -6.2], [6.2, -6.2], [6.2, 5.5], [-6.2, 5.5]]) {
     scene.add(mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.5, 16), mat('#c9b79a'), x, 0.25, z));
     for (let i = 0; i < 6; i++) scene.add(mesh(new THREE.SphereGeometry(0.3, 12, 10), mat('#2f6b47'), x + Math.sin(i) * 0.2, 0.75 + (i % 3) * 0.22, z + Math.cos(i) * 0.2));
   }
 
   // mesa redonda, luminária e cadeiras
-  const tableTop = mesh(new THREE.CylinderGeometry(TABLE_R, TABLE_R, 0.07, 64), mat('#20140f', { roughness: 0.5, metalness: 0.05 }), 0, 0.76, 0);
+  const tableTop = mesh(new THREE.CylinderGeometry(TABLE_R, TABLE_R, 0.07, 64), mat(TEENQG ? '#5a3c8c' : '#20140f', { roughness: 0.5, metalness: 0.05 }), 0, 0.76, 0);
   scene.add(tableTop);
-  put(scene, mesh(new THREE.TorusGeometry(TABLE_R, 0.02, 8, 64), mat('#c9a35a', { metalness: 1, roughness: 0.25 }), 0, 0.79, 0)).rotation.x = Math.PI / 2;
+  put(scene, mesh(new THREE.TorusGeometry(TABLE_R, 0.02, 8, 64), mat(TEENQG ? '#ff4fd8' : '#c9a35a', TEENQG ? { emissive: '#ff4fd8', emissiveIntensity: 0.8 } : { metalness: 1, roughness: 0.25 }), 0, 0.79, 0)).rotation.x = Math.PI / 2;
   scene.add(mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.72, 16), mat('#141414', { metalness: 0.5 }), 0, 0.38, 0));
   scene.add(mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.04, 32), mat('#141414', { metalness: 0.5 }), 0, 0.02, 0));
   const lamp = mesh(new THREE.ConeGeometry(0.55, 0.4, 32, 1, true), mat('#c9a35a', { metalness: 0.9, roughness: 0.3, side: THREE.DoubleSide }), 0, 3.3, 0);
@@ -396,6 +409,7 @@ export function createWorld(canvas, women, assets = null, opts = {}) {
 
   // cadeiras e personagens
   const chairM = mat('#2b1d2a', { roughness: 0.6 });
+  const teenChair = ['#ff6fb5', '#6fd3ff', '#ffd25f', '#9b7bff', '#5fe0a0', '#ff8a5f'].map(c => mat(c, { roughness: 0.5 }));
   const legM = mat('#c9a35a', { metalness: 0.9, roughness: 0.3 });
   const seats = women.map((w, i) => {
     const a = (i / women.length) * Math.PI * 2 + Math.PI / 12;
@@ -403,8 +417,9 @@ export function createWorld(canvas, women, assets = null, opts = {}) {
     const rotY = Math.atan2(-p.x, -p.z);
     if (!w.acc.includes('wheelchair')) {
       const ch = new THREE.Group();
-      ch.add(mesh(new THREE.BoxGeometry(0.44, 0.06, 0.42), chairM, 0, 0.47, 0));
-      ch.add(mesh(new THREE.BoxGeometry(0.44, 0.5, 0.05), chairM, 0, 0.75, -0.21));
+      const cm = opts.teen ? teenChair[i % teenChair.length] : chairM;
+      ch.add(mesh(new THREE.BoxGeometry(0.44, 0.06, 0.42), cm, 0, 0.47, 0));
+      ch.add(mesh(new THREE.BoxGeometry(0.44, 0.5, 0.05), cm, 0, 0.75, -0.21));
       for (const [x, z] of [[-0.19, -0.18], [0.19, -0.18], [-0.19, 0.18], [0.19, 0.18]]) ch.add(mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.46, 6), legM, x, 0.23, z));
       ch.position.copy(p); ch.rotation.y = rotY; scene.add(ch);
     }

@@ -1,5 +1,5 @@
 // Fichinha de casa (para quem fez) e ficha anônima (para quem aplica o teste), em PDF ou Word.
-import { CONCEPT_LABEL, ROUNDS, FINAL_PHRASES, PROFILES, ASK_BEFORE, WORDS } from './content.js?v=11';
+import { CONCEPT_LABEL, ROUNDS, FINAL_PHRASES, PROFILES, ASK_BEFORE, WORDS } from './content.js?v=13';
 
 const fmtDate = d => new Date(d).toLocaleDateString('pt-BR');
 const mark = x => !x ? 'não fez' : x.correct ? 'acertou' : (x.answer === -1 ? 'não sabia' : 'errou');

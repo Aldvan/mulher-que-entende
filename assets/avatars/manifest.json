@@ -162,68 +162,135 @@
   }
  },
  "pattyteen": {
-  "f022_body": {
-   "map": "f022_body_color.webp",
-   "normalMap": "f022_body_normal.webp"
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
   },
-  "f022_head": {
-   "map": "f022_head_color.webp",
-   "normalMap": "f022_head_normal.webp"
-  },
-  "f022_opacity": {
-   "map": "f022_opacity_color.webp"
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
   }
  },
  "joanateen": {
-  "f008_body": {
-   "map": "f008_body_color.webp",
-   "normalMap": "f008_body_normal.webp"
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
   },
-  "f008_head": {
-   "map": "f008_head_color.webp",
-   "normalMap": "f008_head_normal.webp"
-  },
-  "f008_opacity": {
-   "map": "f008_opacity_color.webp"
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
   }
  },
  "franteen": {
-  "f019_body": {
-   "map": "f019_body_color.webp",
-   "normalMap": "f019_body_normal.webp"
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
   },
-  "f019_head": {
-   "map": "f019_head_color.webp",
-   "normalMap": "f019_head_normal.webp"
-  },
-  "f019_opacity": {
-   "map": "f019_opacity_color.webp"
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
   }
  },
  "anateen": {
-  "f003_body": {
-   "map": "f003_body_color.webp",
-   "normalMap": "f003_body_normal.webp"
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
   },
-  "f003_head": {
-   "map": "f003_head_color.webp",
-   "normalMap": "f003_head_normal.webp"
-  },
-  "f003_opacity": {
-   "map": "f003_opacity_color.webp"
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
   }
  },
  "helenateen": {
-  "f017_body": {
-   "map": "f017_body_color.webp",
-   "normalMap": "f017_body_normal.webp"
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
   },
-  "f017_head": {
-   "map": "f017_head_color.webp",
-   "normalMap": "f017_head_normal.webp"
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
+  }
+ },
+ "juteen": {
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
   },
-  "f017_opacity": {
-   "map": "f017_opacity_color.webp"
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
+  }
+ },
+ "gabiteen": {
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
+  },
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
+  }
+ },
+ "feteen": {
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
+  },
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
+  }
+ },
+ "driteen": {
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
+  },
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
+  }
+ },
+ "martateen": {
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
+  },
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
+  }
+ },
+ "iarateen": {
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
+  },
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
+  }
+ },
+ "biateen": {
+  "_base": "teenbase",
+  "cf001_body": {
+   "map": "cf001_body_color.webp",
+   "normalMap": "../teenbase/cf001_body_normal.webp"
+  },
+  "cf001_head": {
+   "map": "cf001_head_color.webp",
+   "normalMap": "../teenbase/cf001_head_normal.webp"
   }
  }
 }

@@ -269,7 +269,10 @@ body.curio-open #sTitle, body.curio-open .sheet, body.curio-open .topbar, body.c
 .cu-ifs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .cu-ifs .box { margin-top: 0 !important; }
 @media (max-width: 420px) { .cu-ifs { grid-template-columns: 1fr; } }
-html.teen .title h1::after { content: ' teen'; font-size: .45em; color: var(--green); vertical-align: super; }
+html.teen .title h1::after { content: ' teens'; font-size: .45em; color: var(--green); vertical-align: super; }
 .cu-tabs { display: flex; gap: 6px; max-width: 420px; margin: 0 auto 10px; background: #ffffff10; padding: 4px; border-radius: 99px; }
 .cu-tabs button { flex: 1; border: 0; border-radius: 99px; padding: 10px; font-weight: 700; font-size: 15px; background: transparent; color: var(--ink); cursor: pointer; }
 .cu-tabs button.on { background: var(--green); color: #0b1426; }
+
+.box.wow { border-left-color: #c04bff; background: linear-gradient(135deg, rgba(192,75,255,.12), rgba(0,200,255,.10)); }
+.box.wow .lbl { color: #9b30d9; }

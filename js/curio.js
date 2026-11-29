@@ -1,7 +1,7 @@
 // Curiosidades: a vida de cada uma das 12 (acesso opcional, fora do percurso de 15 minutos).
 // O "vídeo" é a cena 3D do lugar de trabalho dela, com legendas, rodando em loop.
-import { WOMEN, STORIES, CHANGES } from './content.js?v=11';
-import { TEEN_WOMEN, TEEN_STORY, IF_LEARNED, savedSince16 } from './teen.js?v=11';
+import { WOMEN, STORIES, CHANGES } from './content.js?v=13';
+import { TEEN_WOMEN, TEEN_STORY, IF_LEARNED, savedSince16 } from './teen.js?v=13';
 const job = w => w.adultJob || w.job;
 const brl = n => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
