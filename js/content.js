@@ -88,7 +88,7 @@ export const ROUNDS = [
     concept: 'tokenizacao', who: 'helena', asker: 'ana', askerLine: 'Passei a vida lendo documento oficial. O token substitui o regulamento?', title: 'Rodada 2 · Tokenização', game: 'carimbo',
     say: 'Arraste o pedaço de massinha até o carimbo. Tokenizar é criar uma representação digital da cota, que pode ser guardada e transferida pela internet.',
     analogy: 'É como o ingresso digital de um show: o QR code mostra que aquele lugar é seu.',
-    example: 'Exemplo fictício: a Helena comprou 10 cotas e recebeu 10 tokens na carteira. O que ela tem direito de receber está nos documentos da oferta, que ligam cada token a uma cota.',
+    example: 'Exemplo fictício: a Helena comprou 10 cotas e recebeu 10 tokens na carteira. O que ela tem direito de receber está nos documentos da oferta, que ligam cada token a uma cota. O token fica anotado numa rede (blockchain), e regras automáticas, chamadas de contrato inteligente, podem cuidar das transferências.',
     limit: 'Limite da analogia: se o show for cancelado, o QR code não faz o show acontecer. O token não garante lucro, não garante que dá para vender rápido e não prova sozinho que o ativo existe.',
     flips: [
       { front: 'Ter o token garante lucro?', back: 'Mito. O valor depende do ativo por trás, não do token.', ok: false },
@@ -211,6 +211,8 @@ export const WORDS = [
   { id: 'carteira', term: 'Carteira digital', re: 'carteiras?(?: digita(?:l|is))?', def: 'Aplicativo ou serviço que guarda as chaves para movimentar seus tokens. Não é o investimento em si.', ex: 'Como um chaveiro: sem as chaves você não entra em casa.' },
   { id: 'frase', term: 'Frase de recuperação', re: 'frases? de recuperação', def: 'Uma lista de palavras que devolve o acesso à carteira se você perder o celular. Quem tem a frase controla os tokens.', ex: 'Nunca mande para ninguém. Guarde em papel, num lugar seguro.' },
   { id: 'custodia', term: 'Custódia', re: 'cust[óo]di\\p{L}*', def: 'Quando uma instituição guarda o investimento (ou as chaves) em seu nome.', ex: 'Como um guarda-volumes: você confia em quem guarda.' },
+  { id: 'contrato', term: 'Contrato inteligente', re: 'contratos? inteligentes?', def: 'Um programa na rede que cumpre uma regra sozinho, por exemplo transferir um token quando algo acontece.', ex: 'Como uma máquina de venda: colocou a moeda, sai o produto. Mas a regra só é tão boa quanto quem a escreveu.' },
+  { id: 'rede', term: 'Rede', re: 'rede', def: 'O conjunto de computadores que guarda e confere o registro dos tokens.', ex: 'Várias cópias do mesmo caderno, conferidas entre si.' },
   { id: 'blockchain', term: 'Blockchain', re: 'blockchain', def: 'Um caderno digital compartilhado por muitos computadores, onde cada movimentação fica anotada e não se apaga.', ex: 'Como o caderno de fiado com cópias e sem borracha.' },
   { id: 'transacao', term: 'Transação', re: 'transaç(?:ão|ões)|movimentaç(?:ão|ões)', def: 'Uma movimentação: dinheiro ou token que saiu de um lugar e foi para outro.', ex: '5 tokens foram para a carteira da Marta às 21h41.' },
   { id: 'liquidez', term: 'Liquidez', re: 'liquidez', def: 'Facilidade de transformar o investimento em dinheiro, a um preço justo, quando você precisa.', ex: 'A poupança tem muita liquidez; um imóvel tem pouca.' },
@@ -225,3 +227,33 @@ export const WORDS = [
   { id: 'patrimonio', term: 'Patrimônio', re: 'patrimônio', def: 'Tudo o que você tem de valor, somado.', ex: 'Casa, carro, reserva e investimentos.' },
   { id: 'cenario', term: 'Cenário', re: 'cenários?', def: 'Uma situação imaginada (“e se…?”) para ver o que poderia acontecer. Não é previsão.', ex: 'Cenário: o dólar cai 10% em 10 anos.' },
 ];
+
+// Curiosidades: a vida de cada uma (acesso opcional, fora do percurso de 15 min). Tudo fictício.
+export const STORIES = {
+  patty: { age: 34, city: 'Recife (PE)', life: 'Plantões de 12 horas na UTI, muitas vezes à noite. Cria a filha de 9 anos com a ajuda da mãe.', hard: 'O corpo cansa, os plantões mudam toda semana e sobra pouco tempo para pensar em dinheiro.', money: 'R$ 1.000 na conta corrente, parados. Depois de cair num golpe de “investimento garantido”, ficou com medo de tudo.', goal: 'Aprender a reconhecer golpe e entender se dá para começar com pouco.' },
+  ju: { age: 26, city: 'Belo Horizonte (MG)', life: 'Abre o café às 6h e fecha às 15h. À noite faz curso de confeitaria.', hard: 'Salário apertado, gorjeta que varia e muitas horas de pé.', money: 'R$ 2.000 na “caixinha” do aplicativo do banco, juntados em um ano, de R$ 150 em R$ 150.', goal: 'Ter o próprio café um dia, sem perder o acesso ao dinheiro quando precisar.' },
+  gabi: { age: 31, city: 'São Paulo (SP)', life: 'Fotografa casamentos e marcas. Edita fotos de madrugada.', hard: 'Renda de freelancer: tem mês ótimo e mês sem nenhum cliente.', money: 'Um pouco na poupança e o resto misturado com a conta da empresa. Equipamento comprado em dólar pesa no bolso.', goal: 'Separar a reserva dos meses fracos e entender o dólar, que mexe no preço das câmeras.' },
+  joana: { age: 29, city: 'Manaus (AM)', life: 'Monta motos na linha de produção do Polo Industrial, em turnos.', hard: 'Trabalho repetitivo, metas de produção e o calor do galpão.', money: 'Poupança e um dinheiro em espécie guardado em casa, “para emergência”.', goal: 'Entender por que o dólar faz o preço das peças e das motos mudar e se isso tem a ver com ela.' },
+  fran: { age: 45, city: 'Fortaleza (CE)', life: 'Dona de uma confecção com 6 costureiras. Vende para lojas do Nordeste.', hard: 'Caixa que entra e sai: tecido, salários, fornecedores, impostos.', money: 'Tudo na conta da empresa, misturado com o dinheiro dela. Não sabe quanto pode ficar parado.', goal: 'Separar o que é do negócio, montar a reserva e só depois pensar em investir lá fora.' },
+  ana: { age: 60, city: 'Brasília (DF)', life: 'Servidora pública há 32 anos. Lê documentos oficiais o dia inteiro.', hard: 'Desconfia de tudo que é novo e vê muita propaganda de investimento confusa.', money: 'Tesouro Direto e poupança. Nunca teve nada fora do país.', goal: 'Entender quem responde por cada obrigação antes de colocar um real numa oferta digital.' },
+  fe: { age: 23, city: 'Florianópolis (SC)', life: 'Recepcionista de pousada. No verão, trabalha dobrado; no inverno, a pousada esvazia.', hard: 'Renda de temporada: na baixa temporada, as horas e as gorjetas caem.', money: 'Conta digital, sem separar nada. O que sobra no verão vai embora no inverno.', goal: 'Guardar no verão para atravessar o inverno, sem ficar presa a um prazo de resgate.' },
+  dri: { age: 33, city: 'Porto Alegre (RS)', life: 'Designer, usa cadeira de rodas e trabalha num estúdio de criação e de casa.', hard: 'Cidade pouco acessível e clientes que pagam com atraso.', money: 'Conta digital e um pouco em criptomoeda que um amigo indicou. Tem medo de perder o celular e o acesso.', goal: 'Entender como guardar a frase de recuperação e o que é a carteira digital de verdade.' },
+  marta: { age: 52, city: 'Salvador (BA)', life: 'Cozinheira de restaurante há 20 anos. Comanda a cozinha no almoço e no jantar.', hard: 'Calor, pressa, pé no chão o dia todo e salário que não acompanha o preço das coisas.', money: 'Poupança e um “caderninho” onde anota tudo o que guarda.', goal: 'Saber onde conferir que um investimento digital é mesmo dela, como confere no caderninho.' },
+  iara: { age: 38, city: 'Sorriso (MT)', life: 'Agrônoma, visita fazendas e trabalha num escritório de campo.', hard: 'Estradas longas, internet ruim e uma renda que acompanha a safra.', money: 'CDB do banco da cidade. Vê todo dia o dólar mexer no preço da soja.', goal: 'Entender como o câmbio mexe no resultado em reais, para ela e para o campo.' },
+  bia: { age: 27, city: 'Curitiba (PR)', life: 'Abriu uma loja de plantas com a irmã. Cuida das vendas pela internet.', hard: 'Negócio novo, contas fixas e meses de venda fraca.', money: 'Um pouco na poupança e o resto no caixa da loja.', goal: 'Entender as regras de resgate antes de prender qualquer dinheiro.' },
+  helena: { age: 41, city: 'Goiânia (GO)', life: 'Médica de família, atende num consultório e faz plantão no fim de semana.', hard: 'Agenda lotada, pouco tempo para estudar o que não é medicina e assédio de vendedores de investimento.', money: 'Previdência privada e fundos que o gerente indicou, sem saber bem o que tem.', goal: 'Entender que documento liga o token ao direito dela antes de assinar qualquer coisa.' },
+};
+// O que ela poderia mudar (simulação educativa, sem recomendação)
+export const CHANGES = [
+  { k: 'manter', label: 'Deixar como está', text: (w, s) => `Fica tudo como hoje. É simples, mas ${w.name} continua com tudo em real e sem saber o que faria se precisasse do dinheiro de repente.` },
+  { k: 'reserva', label: 'Primeiro, separar a reserva', text: (w) => `${w.name} separa alguns meses de despesas num lugar seguro e fácil de resgatar. Com isso, uma emergência não obriga a vender um investimento na pior hora.` },
+  { k: 'internacional', label: 'Estudar o primeiro investimento internacional', text: (w) => `${w.name} decide estudar o primeiro investimento internacional, com uma parte pequena que pode ficar parada. Antes de decidir, lê o regulamento e faz as perguntas da Lina: quando posso resgatar, quem guarda, quais custos e riscos, o que o token me dá de direito.` },
+];
+// Uma frase que a pessoa deve conseguir dizer no final, por conceito (guia do desafio)
+export const FINAL_PHRASES = {
+  cota: 'Cota é um pedaço de um fundo. Se o fundo vale menos, a minha cota também vale menos.',
+  tokenizacao: 'O token representa a cota no digital. O que eu tenho direito está nos documentos da oferta, e o token não garante lucro nem resgate.',
+  carteira: 'A carteira guarda as chaves dos meus tokens. A frase de recuperação eu não passo para ninguém.',
+  registro: 'O registro em blockchain mostra que a movimentação aconteceu, não que o investimento é bom.',
+  risco: 'Em reais, o resultado depende do preço do ativo e do câmbio. E posso não conseguir resgatar quando quiser.',
+};

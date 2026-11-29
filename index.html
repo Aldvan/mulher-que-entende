@@ -11,7 +11,7 @@
 <meta property="og:image" content="img/og.jpg">
 <meta property="og:type" content="website">
 <link rel="icon" href="img/lina-rosto.webp">
-<link rel="stylesheet" href="css/style.css?v=8">
+<link rel="stylesheet" href="css/style.css?v=9">
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.min.js", "three/addons/": "./vendor/addons/" } }
 </script>
@@ -46,6 +46,7 @@
     <p class="sub">Às <b>21h30</b>, doze mulheres largam o que estão fazendo.<br>Um bip. Uma sala secreta. Um botão vermelho.</p>
     <img class="lina-hero" src="img/lina-ola.webp" alt="Lina, de macacão azul e óculos laranja, acenando">
     <button class="cta" id="btnStart">▶ Iniciar</button>
+    <button class="cta ghost small" id="btnCurio">✨ Curiosidades: a vida delas</button>
     <p class="fine">Cerca de 15 minutos · funciona sem som (tudo tem legenda) · personagens, ofertas e números são fictícios · não é recomendação de investimento</p>
   </section>
 
@@ -59,6 +60,7 @@
 </main>
 
 <p class="caption" id="caption" aria-live="polite"></p>
+<section class="curio" id="curio" hidden aria-label="Curiosidades: a vida delas"></section>
 <section class="wordcard" id="wordCard" hidden role="dialog" aria-live="assertive" aria-label="Palavra nova"></section>
 <p class="loading" id="loadInfo" hidden aria-live="polite">Preparando a sala secreta…</p>
 <button class="skip" id="btnSkip" hidden>Pular cena ⏭</button>
@@ -86,6 +88,6 @@
 </dialog>
 
 <noscript><p style="padding:2rem;color:#fff">Ative o JavaScript para abrir a experiência.</p></noscript>
-<script type="module" src="js/app.js?v=8"></script>
+<script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

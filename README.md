@@ -33,6 +33,14 @@ Mulheres adultas que trabalham, têm alguma reserva e nunca investiram fora do p
 10. **Recado com as próprias palavras** (teach-back) + autoavaliação em 3 itens.
 11. **Resultado:** antes × depois por conceito, pontos para revisar, perguntas para fazer antes de investir e download da ficha anônima (JSON com código P01, tempo, respostas).
 
+## Novidades
+
+- **Palavras novas:** na primeira vez que um termo aparece nas rodadas (ativo, câmbio, dólar sobe, risco de liquidez, rede, contrato inteligente…), abre um cartão com explicação e exemplo. Os termos ficam sublinhados para rever, e o glossário (Aa) tem o dicionário rápido. Desligado nos testes antes/depois para não entregar o gabarito.
+- **Curiosidades (acesso livre, fora dos 15 minutos):** a vida de cada uma das 12, com a cena 3D do lugar de trabalho em loop e legendas, a dificuldade do trabalho, onde ela guarda o dinheiro hoje e um “e se ela mudasse?” (simulação educativa).
+- **Fichinha de casa:** no fim, a pessoa baixa em PDF ou Word o que aprendeu (antes × depois, frase por conceito, analogias e limites, perfil, recado, palavras novas, perguntas antes de investir e uma tarefinha de casa).
+- **Ficha anônima para quem aplica o teste (PDF):** código P01, tempo, respostas antes/depois por conceito, dificuldade observada e ajuste feito.
+- **Parada aos 15 minutos** com “Quero continuar” ou “Terminar e ver resultado”.
+
 ## Como rodar
 
 Não precisa instalar nada. Sirva a pasta com qualquer servidor estático:
@@ -81,4 +89,4 @@ O código e os textos foram produzidos com apoio do Claude (Anthropic), com revi
 
 ## Licença
 
-Código: MIT. Imagens da Lina: kit do Hacklab Glina 2026, uso conforme o regulamento. Three.js: MIT. Personagens e animações Microsoft Rocketbox: MIT (Copyright (c) Microsoft Corporation), em `assets/`.
+Código: MIT. Imagens da Lina: kit do Hacklab Glina 2026, uso conforme o regulamento. Three.js: MIT. jsPDF (vendor/jspdf.umd.min.js): MIT. Personagens e animações Microsoft Rocketbox: MIT (Copyright (c) Microsoft Corporation), em `assets/`.

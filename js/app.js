@@ -1,7 +1,8 @@
 // Roteiro da experiência: mosaico vivo → bip 21h30 → entrada na sala → Lina → aquecimento →
 // 5 rodadas (dúvida → treino lúdico → botão vermelho → pergunta do dia) → perfil e diversificação → teste final → recado → resultado.
-import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE, WORDS } from './content.js?v=8';
-import * as sfx from './audio.js?v=8';
+import { initCurio, openCurio } from './curio.js?v=9';
+import { WOMEN, PRE_TEST, POST_TEST, ROUNDS, CONCEPT_LABEL, PROFILE_QS, PROFILES, SIM, GLOSSARY, ASK_BEFORE, WORDS } from './content.js?v=9';
+import * as sfx from './audio.js?v=9';
 
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -129,19 +130,30 @@ async function cut(ms) { let left = ms; while (left > 0) { if (skipping) throw S
 // ---------- abertura ----------
 // carrega as personagens realistas enquanto a pessoa lê a abertura
 let loadPct = 0;
-const assetsPromise = import( './avatars.js?v=8')
+const assetsPromise = import( './avatars.js?v=9')
   .then(m => m.loadAll(WOMEN.map(w => w.id), ['walk', 'run', 'idle', 'phone', 'sit', 'cheer'], p => { loadPct = p; const l = $('#loadInfo'); if (l) l.textContent = `Preparando a sala secreta… ${Math.round(p * 100)}%`; }))
   .catch(e => { console.warn('Personagens não carregaram', e); return null; });
 
-$('#btnStart').addEventListener('click', async () => {
-  sfx.unlockAudio();
-  $('#sTitle').hidden = true;
-  data.started = true; data.t0 = Date.now(); $('#topbar').hidden = false; setDots(-1); stage(1);
+let worldTried = false;
+async function ensureWorld() {
+  if (worldTried) return world;
+  worldTried = true;
   const info = $('#loadInfo'); info.hidden = false;
   const assets = await assetsPromise;
   info.hidden = true;
   if (!assets) { caption('Não deu para baixar as personagens realistas. Confira a internet e toque em ⏹ Terminar → Sair para tentar de novo.'); setTimeout(() => caption(''), 6000); }
-  try { const mod = await import( './world.js?v=8'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
+  try { const mod = await import('./world.js?v=9'); world = mod.createWorld($('#world'), WOMEN, assets); } catch (e) { console.warn('3D indisponível', e); world = null; }
+  return world;
+}
+// Curiosidades: acesso livre, fora do percurso
+initCurio({ getWorld: () => world, onClose: () => { if (!world) return; world.endMontage(); if (!data.started) world.pause(); else world.resume(); } });
+$('#btnCurio').addEventListener('click', async () => { $('#btnCurio').disabled = true; await ensureWorld(); $('#btnCurio').disabled = false; openCurio(); });
+$('#btnStart').addEventListener('click', async () => {
+  sfx.unlockAudio();
+  $('#sTitle').hidden = true;
+  data.started = true; data.t0 = Date.now(); $('#topbar').hidden = false; setDots(-1); stage(1);
+  await ensureWorld();
+  if (world) { world.endMontage(); world.resume(); }
   // atalho para quem aplica o teste ou apresenta: ?rodada=1..5 ou ?rodada=perfil
   const jump = new URLSearchParams(location.search).get('rodada');
   if (jump) {
@@ -550,6 +562,7 @@ async function teachBack() {
   result();
 }
 
+function alertBox(t) { caption(t); setTimeout(() => caption(''), 5000); }
 function result() {
   stage(0); ended = true;
   const pre = data.pre.filter(a => a.correct).length, post = data.post.filter(a => a.correct).length;
@@ -570,16 +583,23 @@ function result() {
     <table class="cmp"><thead><tr><th>Conceito</th><th>Antes</th><th>Depois</th></tr></thead><tbody>${rows}</tbody></table>
     ${review.length ? `<div class="box limit"><b class="lbl">Para revisar</b>${review.join(', ')}. Abra o glossário (botão Aa) para relembrar.</div>` : `<div class="box"><b class="lbl">Para revisar</b>Nada pendente na prova final. 🎉</div>`}
     <div class="box ex"><b class="lbl">Leve com você: perguntas antes de investir</b><ul class="ask">${ASK_BEFORE.map(q => `<li>${q}</li>`).join('')}</ul>Desconfie de promessa de retorno garantido ou de quem pede sua frase de recuperação.</div>
-    <p class="small">Para quem aplica o teste: código da participante (sem nome).</p>
-    <input type="text" id="code" placeholder="Ex.: P01" maxlength="8" autocomplete="off">
-    <div class="row"><button class="cta small" id="dl">Baixar ficha do teste</button><button class="cta ghost small" id="again">Recomeçar</button></div>
+    <div class="box mission"><b class="lbl">📝 Sua fichinha de casa</b>O que você aprendeu, seu recado, as palavras novas e uma tarefinha para fazer em casa.
+      <div class="row"><button class="cta small" id="dlPdf">Baixar em PDF</button><button class="cta ghost small" id="dlDoc">Baixar em Word</button></div></div>
+    <div class="row"><button class="cta ghost small" id="curioEnd">✨ Curiosidades: a vida delas</button><button class="cta ghost small" id="again">Recomeçar</button></div>
+    <details class="box tester"><summary>Para quem aplica o teste (ficha anônima)</summary>
+      <label class="small" for="code">Código da participante (sem nome)</label><input type="text" id="code" placeholder="Ex.: P01" maxlength="8" autocomplete="off">
+      <label class="small" for="tDiff">Dificuldade observada</label><textarea id="tDiff" rows="2" placeholder="Ex.: demorou para entender câmbio"></textarea>
+      <label class="small" for="tAdj">Ajuste feito na experiência</label><textarea id="tAdj" rows="2" placeholder="Ex.: incluímos o cartão da palavra “ativo”"></textarea>
+      <div class="row"><button class="cta small" id="dlTester">Baixar ficha anônima (PDF)</button></div></details>
     <p class="small">Experiência educativa. Personagens, ofertas e números são fictícios. Não é recomendação de investimento nem promessa de rentabilidade. Fontes: CVM / Portal do Investidor.</p>`, { lina: 'comemorando', tall: true });
-  $('#dl').addEventListener('click', () => {
+  const F = () => import('./ficha.js?v=9');
+  const busy = async (btn, fn) => { const t = btn.textContent; btn.disabled = true; btn.textContent = 'Preparando…'; try { await fn(); } catch (e) { console.warn(e); alertBox('Não deu para gerar o arquivo agora. Tente de novo.'); } btn.disabled = false; btn.textContent = t; };
+  $('#dlPdf').addEventListener('click', e => busy(e.currentTarget, async () => { const m = await F(); await m.downloadPDF(m.homeSheet(data), 'minha-fichinha-de-casa.pdf'); }));
+  $('#dlDoc').addEventListener('click', e => busy(e.currentTarget, async () => { const m = await F(); m.downloadDoc(m.homeSheet(data), 'minha-fichinha-de-casa.doc'); }));
+  $('#dlTester').addEventListener('click', e => busy(e.currentTarget, async () => {
     data.code = ($('#code').value || 'P??').trim().slice(0, 8);
-    const out = { ...data, preScore: pre, postScore: post }; delete out.t0;
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
-    a.download = `ficha-${data.code}.json`; a.click();
-  });
+    const m = await F(); await m.downloadPDF(m.testerSheet(data, { difficulty: $('#tDiff').value.trim(), adjust: $('#tAdj').value.trim() }), `ficha-anonima-${data.code}.pdf`);
+  }));
+  $('#curioEnd').addEventListener('click', () => openCurio());
   $('#again').addEventListener('click', () => location.reload());
 }
