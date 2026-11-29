@@ -160,5 +160,70 @@
   "f152_opacity": {
    "map": "f152_opacity_color.webp"
   }
+ },
+ "pattyteen": {
+  "f022_body": {
+   "map": "f022_body_color.webp",
+   "normalMap": "f022_body_normal.webp"
+  },
+  "f022_head": {
+   "map": "f022_head_color.webp",
+   "normalMap": "f022_head_normal.webp"
+  },
+  "f022_opacity": {
+   "map": "f022_opacity_color.webp"
+  }
+ },
+ "joanateen": {
+  "f008_body": {
+   "map": "f008_body_color.webp",
+   "normalMap": "f008_body_normal.webp"
+  },
+  "f008_head": {
+   "map": "f008_head_color.webp",
+   "normalMap": "f008_head_normal.webp"
+  },
+  "f008_opacity": {
+   "map": "f008_opacity_color.webp"
+  }
+ },
+ "franteen": {
+  "f019_body": {
+   "map": "f019_body_color.webp",
+   "normalMap": "f019_body_normal.webp"
+  },
+  "f019_head": {
+   "map": "f019_head_color.webp",
+   "normalMap": "f019_head_normal.webp"
+  },
+  "f019_opacity": {
+   "map": "f019_opacity_color.webp"
+  }
+ },
+ "anateen": {
+  "f003_body": {
+   "map": "f003_body_color.webp",
+   "normalMap": "f003_body_normal.webp"
+  },
+  "f003_head": {
+   "map": "f003_head_color.webp",
+   "normalMap": "f003_head_normal.webp"
+  },
+  "f003_opacity": {
+   "map": "f003_opacity_color.webp"
+  }
+ },
+ "helenateen": {
+  "f017_body": {
+   "map": "f017_body_color.webp",
+   "normalMap": "f017_body_normal.webp"
+  },
+  "f017_head": {
+   "map": "f017_head_color.webp",
+   "normalMap": "f017_head_normal.webp"
+  },
+  "f017_opacity": {
+   "map": "f017_opacity_color.webp"
+  }
  }
 }

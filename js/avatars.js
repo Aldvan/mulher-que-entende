@@ -53,7 +53,7 @@ export async function loadAll(ids, clipNames, onProgress = () => {}) {
     ...clipNames.map(n => loader.loadAsync(`${BASE}anims/${n}.glb`).then(g => {
       const c = g.animations[0]; c.name = n;
       // só ossos do corpo: tira trilhas de malha e de posição de dedos/rosto que não existem em todas
-      c.tracks = c.tracks.filter(t => /^Bip01/.test(t.name) && !/Footsteps/.test(t.name));
+      c.tracks = c.tracks.filter(t => /^Bip01/.test(t.name) && !/Footsteps/.test(t.name) && !/\.scale$/.test(t.name));
       clips[n] = c; tick();
     })),
   ]);

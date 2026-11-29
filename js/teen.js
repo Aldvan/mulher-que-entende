@@ -112,3 +112,19 @@ export function savedSince16(monthly, ageNow) {
   const months = Math.max(0, (ageNow - 16) * 12);
   return { months, total: monthly * months };
 }
+
+// A vida delas aos 15-17 (para Curiosidades e para o mosaico teen). Tudo fictício.
+export const TEEN_STORY = {
+  patty: { bg: ['#2a3f6b', '#f2a0b5'], scene: 'Quarto, depois da escola', life: 'Estuda de manhã e cuida do irmão menor à tarde. Faz a lição na cama, com o celular emprestado da mãe.', money: 'R$ 100 de aniversário num cofrinho em forma de porquinho.', dream: 'Ser enfermeira e ajudar a mãe a pagar as contas.' },
+  ju: { bg: ['#5b1f1a', '#ffb36b'], scene: 'Lanchonete, jovem aprendiz', life: 'Jovem aprendiz numa lanchonete depois da aula. Chega em casa às 19h e ainda faz a lição.', money: 'O salário cai na conta e vai embora no mesmo mês: lanche, passagem e roupa.', dream: 'Ter o próprio café um dia.' },
+  gabi: { bg: ['#3a2350', '#ff9ad5'], scene: 'Festa de 15 anos de uma amiga', life: 'Fotografa as festas de 15 anos do bairro com uma câmera usada, comprada em 10 vezes.', money: 'Guarda o dinheiro das fotos numa caixa de sapato.', dream: 'Trabalhar com fotografia e viajar.' },
+  joana: { bg: ['#1b3550', '#7fd0ff'], scene: 'Aula prática na escola técnica', life: 'Faz o curso técnico de mecânica junto com o ensino médio. É uma das duas meninas da turma.', money: 'Não tem renda. Às vezes a avó dá um dinheiro, que ela guarda em casa.', dream: 'Trabalhar numa fábrica de motos.' },
+  fran: { bg: ['#4a2235', '#ffc46b'], scene: 'Intervalo da escola, vendendo brigadeiro', life: 'Vende brigadeiro no intervalo. Os colegas pagam no Pix e ela mistura tudo com a mesada.', money: 'Tudo na mesma conta: o dinheiro dos ingredientes e o dela.', dream: 'Ter uma confecção com o nome dela.' },
+  ana: { bg: ['#25324d', '#b8c8ff'], scene: 'Biblioteca da escola', life: 'A mais estudiosa da turma. Passa o intervalo na biblioteca lendo tudo, até bula de remédio.', money: 'A mesada fica na poupança que o pai abriu.', dream: 'Passar num concurso público.' },
+  fe: { bg: ['#14485a', '#ffd27a'], scene: 'Recepção da pousada da tia, nas férias', life: 'Nas férias de verão, trabalha na recepção da pousada da tia. No inverno, só escola.', money: 'Gasta no inverno o que ganhou no verão.', dream: 'Morar perto do mar e ter a própria pousada.' },
+  dri: { bg: ['#30214a', '#d5b3ff'], scene: 'Quarto, desenhando no computador', life: 'Desenha no computador do quarto. A escola não tem rampa e a mãe a ajuda a subir a escada todo dia.', money: 'Pouco dinheiro de desenhos que vende pela internet, num app que ela não entende bem.', dream: 'Ser designer e morar sozinha.' },
+  marta: { bg: ['#3d2f22', '#ffd6a0'], scene: 'Curso de culinária no contraturno', life: 'Faz curso de culinária no contraturno e ajuda a tia nos salgados para fora.', money: 'Anota no caderninho cada real que a tia paga.', dream: 'Comandar uma cozinha.' },
+  iara: { bg: ['#1f3d24', '#c8f08a'], scene: 'Escola do campo, na horta', life: 'Estuda na escola do campo e ajuda na horta. Pega 1 hora de ônibus para chegar.', money: 'Não tem conta no banco. O que ganha na colheita fica com a mãe.', dream: 'Fazer faculdade de agronomia.' },
+  bia: { bg: ['#173a2b', '#9fe3c8'], scene: 'Loja de plantas da família', life: 'Ajuda na loja de plantas da avó e posta as fotos no Instagram da loja.', money: 'Um pouco na poupança e o resto gasta na hora.', dream: 'Abrir a própria loja com a irmã.' },
+  helena: { bg: ['#1f3a4a', '#d8f2ff'], scene: 'Feira de ciências', life: 'Estuda para o vestibular de medicina e apresenta um projeto na feira de ciências.', money: 'Nenhum dinheiro próprio. Segue um influencer que promete “10% por semana”.', dream: 'Ser médica.' },
+};
